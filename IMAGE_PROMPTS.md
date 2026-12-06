@@ -316,3 +316,64 @@ Pending (optional, when quota allows):
 - **kitman.png** full-square regeneration without wall lanterns (current file is a cropped band).
 - **harbor-boats.png** full-square regeneration without distant figures (current file is a cropped band).
 - **qasr.png** could be regenerated closer to a real Nafusa ghorfa granary (current one reads as a generic arched earthen courtyard).
+
+---
+
+## Lesson 6 of each level (Flux schnell via Cloudflare Workers AI)
+
+Same workflow and shared suffix. Square explorer images stay uncropped.
+
+### public/images/lessons/hudaybiya/
+
+11 Flux calls for 7 images (flux-1-schnell via Cloudflare Workers AI, 8 steps; 1 of the 11 is the parent session's credential test, reused as tree.png). Shared suffix as in IMAGE_PROMPTS.md. Every image reviewed by eye: no human figure, no text. The Prophet ﷺ and the Companions were present in every scene, so only landscape, animals and objects are shown.
+
+- **hero.png** — `Wide desert plain at golden dawn near low dark rocky mountains, scattered acacia trees, a herd of camels kneeling and resting on the sand with plain woven garlands around their necks, a few simple cloth tents far away, a dusty empty track leading toward the mountain pass on the horizon, empty uninhabited landscape, calm and solemn`
+- **qaswa.png** (cropped band 1024×790) — `A single camel lying down with folded legs on the sand, resting on its belly, a plain empty saddle on its back, on a sandy track in a wide mountain pass between dark rocky hills, warm afternoon light, quiet and mysterious, empty uninhabited scene` (bottom 23% cropped to remove a tiny toy-like camel, a white card-like object and a shoe)
+- **well.png** — `Close-up of an old shallow round stone well in a desert plain, only a little water glimmering at the very bottom, a single wooden arrow resting on the stone rim, an acacia tree and kneeling camels softly blurred behind, bright clear daylight, empty uninhabited scene` (the water is high rather than scant; used as the well after the arrow)
+- **plain.png** (explorer, square, uncropped) — `Elevated bird's-eye illustrated view of a wide sandy desert plain, at the center a large old acacia tree, a small round stone well near the lower left, a cluster of simple cloth tents on the right, camels with plain garlands kneeling in the lower right foreground, a dusty track winding to the upper left toward a gap in dark rocky mountains, daylight, map-like clarity, empty uninhabited scene` (hotspots: tree 47/47, well 38/67, camp 70/62, camel/hady 85/77, rocks/road to Makkah 7/25)
+- **tree.png** — `Wide calm desert plain at dawn with a single large acacia tree, empty uninhabited landscape`
+- **treaty.png** — `Still life of a blank rolled-open sheet of plain cream parchment on a woven palm mat, a cut reed pen and a small clay inkwell beside it, a clay oil lamp, warm light inside a simple tent of goat hair, quiet and solemn, empty scene`
+- **letters.png** — `Still life of several rolled parchment letters tied with cord and sealed with round blobs of wax, a plain silver signet ring lying beside them, packed in an open leather saddlebag on a woven palm mat, warm golden light, close-up`
+
+Rejected: `qaswa` v1 (camel standing, not kneeling; cartoon look), `homeroad` v1 (modern asphalt road with lane markings), `homeroad` v2 (domed palace, anachronistic; image dropped), `plain2` (a modern-looking hut with walls and a door; plain v1 kept).
+
+Pending / could be improved (none blocking):
+- **plain.png** — has a row of small block shapes at the upper right (~60–88% / 30–40%) and two pale rock mounds; regenerate if wanted.
+- **treaty.png** — the reed pen reads a little like a pencil.
+- **well.png** — the water is high; a version with water low at the bottom would match the "little water" card better.
+
+### public/images/lessons/imama-oman/
+
+10 Flux calls (schnell via Cloudflare Workers AI, 8 steps) for 8 images. Same shared suffix. Every image reviewed by eye: no human figure, no text.
+Rejected: `night` v1 (a flying figure-like shape crossing the moon, lit windows, a minaret-like tower), `map` v1 (tiny walking figures on the paths, a modern-looking harbour town).
+Post-processing: `hero` — pseudo-text on the fort facade (~420–592 × 577–603 px) blurred out; `majlis` — cropped to the top 1024×770 to remove a book with pseudo-script.
+
+- **hero.png** (retouched) — `Wide panoramic view of the rugged rocky Hajar mountains of Oman descending to a calm turquoise sea at golden sunrise, an ancient square mud-brick fort with round towers above a green date palm oasis in the foreground, a few wooden dhow sailing boats with furled sails anchored near the sandy shore, quiet empty landscape`
+- **julfar.png** — `A wide flat sandy coastal plain beside a calm blue gulf at late afternoon, a winding tidal creek reaching the sea, scattered date palm groves and low mud-brick houses, a long range of bare brown mountains rising behind the plain, empty uninhabited landscape`
+- **majlis.png** (cropped band) — `Interior of a simple ancient mud-brick hall with a row of plain pointed arches, many woven palm mats laid on the floor in several neat small circles, a low wooden book stand with a closed leather-bound book at the centre of each circle, small clay oil lamps glowing, warm golden light, quiet empty room`
+- **sword-seal.png** — `Close-up still life of an old curved sword in a plain worn leather scabbard lying beside a simple silver signet ring on a folded dark indigo cloth on top of a wooden chest, a small clay oil lamp glowing beside them, dark plain mud-brick wall behind, warm dim light, solemn mood`
+- **night.png** (v2) — `A dark starless night over a silent rocky mountain valley, a cluster of plain flat-roofed mud-brick houses with dark unlit windows at the foot of the mountains, a thick unbroken ceiling of heavy grey clouds covering the whole sky, bare palm trees, deep blue and black shadows, gloomy oppressive mood, empty uninhabited scene`
+- **dawn.png** — `Bright gentle sunrise over a peaceful date palm oasis town in Oman, an old mud-brick fort with its heavy wooden gate standing open, irrigation channel of clear flowing water in the foreground, green fields and palms glowing in golden light, fresh hopeful mood, quiet empty scene`
+- **julfar-map.png** (explorer, square, uncropped; v2) — `Top-down illustrated relief map of a coastline, turquoise sea filling the upper right corner, a long sandy beach running diagonally, a green strip of date palm groves along the beach, a long brown mountain range parallel to the coast in the middle, a square mud-brick fort among the palms in the centre, three small wooden boats in the sea near a small stone jetty, a winding dry valley crossing the mountains, golden sand desert in the lower left, daylight, map-like clarity, empty uninhabited` (Flux drew no mountain range; hotspots at sea 93/22, sand 22/22, jetty 29/66, storehouses 63/45, fort 51/40, boats 54/62)
+- **ruins.png** — `A ruined coastal village after a battle at dusk, broken mud-brick walls, burnt fallen palm trunks, an overturned wooden boat on the sand, thin smoke drifting over a calm grey sea, mournful pale light, empty uninhabited scene`
+
+Pending (optional): `sword-seal` blade has decorative dark diamond marks; `hero` fort retouch is slightly soft at full size.
+
+### public/images/lessons/nizam-halqa/
+
+11 Flux calls (schnell, 8 steps) for 8 images. Shared suffix as in IMAGE_PROMPTS.md. Every image reviewed by eye: no human figure, no text.
+Rejected: `cells` v1 (cross finial on the dome, hanging sign with pseudo-script), `retreat` v1 (knotted ropes on the walls that read as nooses), `route` v1 (riders and seated figures).
+Post-processing: `cells` v2: a small cross finial on the dome painted out with sky colour. `cave`: pseudo-script on the open book blurred, and a crown-like ornament on the book stack painted out. `route` v2: pseudo-script on the open book blurred. `baghay`: bottom strip cropped (now 1024×880) to remove a small animal figure.
+
+- **hero.png**: `Wide desert valley at golden dawn with a dense date palm oasis along a dry riverbed, in the foreground a sandstone cliff with a wide dark cave opening glowing with warm lamplight from inside, woven palm mats laid in a circle at the cave mouth, vast clear sky, quiet empty uninhabited landscape`
+- **baghay.png** (cropped 1024×880): `A high windswept plateau with low eroded ancient stone ruins and scattered fallen blocks on yellow grassland, a long flat-topped brown mountain ridge behind, overcast pale sky, melancholy quiet mood, empty uninhabited landscape`
+- **cells.png** (finial retouched): `Elevated view of the sandy courtyard of a small ancient North African island mosque, a low wide whitewashed prayer hall with one low plain rounded white dome with a smooth bare top, along both sides of the courtyard a long row of small whitewashed vaulted students' rooms with low arched wooden doors, a round stone well in the center, olive trees and date palms, bright soft daylight, plain bare walls, quiet empty scene`
+- **tikyousa.png**: `A green date palm oasis at the foot of a long bare rocky brown mountain range, low flat-roofed mud-brick village houses among the palms, a dry stony plain in front, warm late afternoon light, quiet empty landscape`
+- **cave.png** (explorer, square, uncropped): `Interior of a wide shallow sandstone cave seen from inside, warm lamplight, on the sandy floor a circle of woven palm mats around a small clay oil lamp at the center, on the left a low wooden book stand holding a closed leather-bound book, on the right a clay water jar and a stack of closed leather-bound books, in the back a bright cave mouth opening onto a date palm oasis valley at dawn, quiet empty cave` (hotspots: cave mouth 45/38, book on mat 31/66, lamp 51/68, jars 80/63, books 93/68, small stand 14/79)
+- **retreat.png**: `Quiet still life on a woven palm mat in a small plain whitewashed room with smooth bare walls at night: a glowing clay oil lamp, a closed leather-bound book, a rolled parchment tied with cord and a reed pen in a small clay inkwell, a small arched window in the wall showing a thin crescent moon and stars, calm contemplative mood`
+- **mzab.png**: `A rocky desert valley at sunrise with a dense date palm grove in the dry riverbed, on a low hill beside it a compact ancient walled village of honey-colored flat-roofed mud houses climbing the slope in tiers, bare rocky plateau around, warm golden light, quiet empty landscape`
+- **route.png**: `Wide panoramic desert landscape at golden hour seen from a hill: on the left a rocky mountain range, in the center a long empty sandy caravan trail winding past small palm oases, on the far right a calm turquoise sea with a low flat island on the horizon, in the foreground three camels kneeling and resting on the sand beside leather saddlebags and bundles of closed books, empty uninhabited landscape`
+
+Pending (optional):
+- **mzab.png**: a stream runs through the wadi, and the M'zab wadi is usually dry. Regenerate with `dry sandy riverbed` if wanted.
+- **cave.png**: the blurred book pages show as a soft grey patch.

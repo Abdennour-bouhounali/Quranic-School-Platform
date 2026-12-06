@@ -101,16 +101,16 @@ function makeStubLesson(gradeId: string, semesterSlot: string, _curriculumBlock:
 // 3 grades × 2 semesters × 6 (or 4) lessons = 34 per grade, 34 total (no duplication)
 
 // prophet-birth-youth owns g1-s1 lesson 1, missionMushrikin lesson 2, hijraHabashaMadina lesson 3, nashatDawla lesson 4,
-// ghazawat lesson 5; skip those stubs to avoid duplication.
-const G1_S1_SKIPS = [0, 1, 2, 3, 4]
+// ghazawat lesson 5, hudaybiya lesson 6; skip those stubs to avoid duplication.
+const G1_S1_SKIPS = [0, 1, 2, 3, 4, 5]
 
 // jamalSiffin owns g2-s1 lesson 1, nahrawanMuhakkima lesson 2, ahlDawaJabir lesson 3, ibnIbad lesson 4,
-// abuUbayda lesson 5; skip those stubs to avoid duplication.
-const G2_S1_SKIPS = [0, 1, 2, 3, 4]
+// abuUbayda lesson 5, imamaOman lesson 6; skip those stubs to avoid duplication.
+const G2_S1_SKIPS = [0, 1, 2, 3, 4, 5]
 
 // iqtisadRustami owns g3-s1 lesson 1, suqutRustamiyya lesson 2, ahlIstiqama45 lesson 3, warjlanSadrata lesson 4,
-// nafusaJerba lesson 5; skip those stubs to avoid duplication.
-const G3_S1_SKIPS = [0, 1, 2, 3, 4]
+// nafusaJerba lesson 5, nizamHalqa lesson 6; skip those stubs to avoid duplication.
+const G3_S1_SKIPS = [0, 1, 2, 3, 4, 5]
 
 export const historyIbadiLessons: Lesson[] = Object.entries(GRADE_SEMESTER_MAP).flatMap(
   ([gradeId, [slot1, slot2]]) => [

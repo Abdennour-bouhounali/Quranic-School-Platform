@@ -12,16 +12,19 @@ import { missionMushrikin } from './lessons/history-ibadi/g1-s1-l2-mission-mushr
 import { hijraHabashaMadina } from './lessons/history-ibadi/g1-s1-l3-hijra-habasha-madina'
 import { nashatDawla } from './lessons/history-ibadi/g1-s1-l4-nashat-dawla'
 import { ghazawat } from './lessons/history-ibadi/g1-s1-l5-ghazawat'
+import { hudaybiya } from './lessons/history-ibadi/g1-s1-l6-hudaybiya'
 import { jamalSiffin } from './lessons/history-ibadi/g2-s1-l1-jamal-siffin'
 import { nahrawanMuhakkima } from './lessons/history-ibadi/g2-s1-l2-nahrawan-muhakkima'
 import { ahlDawaJabir } from './lessons/history-ibadi/g2-s1-l3-ahl-dawa-jabir'
 import { ibnIbad } from './lessons/history-ibadi/g2-s1-l4-ibn-ibad'
 import { abuUbayda } from './lessons/history-ibadi/g2-s1-l5-abu-ubayda'
+import { imamaOman } from './lessons/history-ibadi/g2-s1-l6-imama-oman'
 import { iqtisadRustami } from './lessons/history-ibadi/g3-s1-l1-iqtisad-rustami'
 import { suqutRustamiyya } from './lessons/history-ibadi/g3-s1-l2-suqut-rustamiyya'
 import { ahlIstiqama45 } from './lessons/history-ibadi/g3-s1-l3-ahl-istiqama-4-5'
 import { warjlanSadrata } from './lessons/history-ibadi/g3-s1-l4-warjlan-sadrata'
 import { nafusaJerba } from './lessons/history-ibadi/g3-s1-l5-nafusa-jerba'
+import { nizamHalqa } from './lessons/history-ibadi/g3-s1-l6-nizam-halqa'
 import { historyIbadiLessons } from './lessons/history-ibadi'
 import type { Grade, Lesson, Module, Semester } from './types'
 
@@ -34,16 +37,19 @@ const lessons: Lesson[] = [
   hijraHabashaMadina,
   nashatDawla,
   ghazawat,
+  hudaybiya,
   jamalSiffin,
   nahrawanMuhakkima,
   ahlDawaJabir,
   ibnIbad,
   abuUbayda,
+  imamaOman,
   iqtisadRustami,
   suqutRustamiyya,
   ahlIstiqama45,
   warjlanSadrata,
   nafusaJerba,
+  nizamHalqa,
   ...historyIbadiLessons,
 ]
 
