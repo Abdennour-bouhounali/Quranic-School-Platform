@@ -5,8 +5,9 @@ import { useI18n } from '@/i18n'
 import { createAudio } from '@/features/train/audio'
 import { formatScore } from '@/features/train/format'
 import { buildRun } from '@/features/train/questions'
+import { lessonsToReview } from '@/features/train/review'
 import { ScoreCardButton } from '@/features/train/ScoreCardButton'
-import { ScoreLines, TrainAttract, TrainBoard } from '@/features/train/TrainBoard'
+import { LevelBadge, ScoreLines, TrainAttract, TrainBoard } from '@/features/train/TrainBoard'
 import { MAX_NAME, cleanName, keepPlayer, keepRun, readPlayer, readTrainRecord } from '@/features/train/store'
 import type { RunResult, TrainQuestion } from '@/features/train/types'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
@@ -213,6 +214,7 @@ function Result({ grade, player, result, best, onAgain, onMenu, onExit, onOpenLe
           <h1 ref={topRef} tabIndex={-1} className="text-3xl font-semibold outline-none">
             {t(result.finished ? 'train.arrived' : 'train.ended')}
           </h1>
+          <LevelBadge>{tx(grade.title)}</LevelBadge>
           <ScoreLines player={player} points={result.points} best={best} />
           {result.answers.length > 0 && (
             <p className="text-lg text-ink-soft">
@@ -223,7 +225,7 @@ function Result({ grade, player, result, best, onAgain, onMenu, onExit, onOpenLe
             <button type="button" className="btn-primary" onClick={onAgain}>
               <RotateCcw className="h-5 w-5" aria-hidden /> {t('train.again')}
             </button>
-            <ScoreCardButton player={player} grade={tx(grade.title)} best={best} />
+            <ScoreCardButton player={player} grade={tx(grade.title)} best={best} lessons={lessonsToReview(result.answers)} />
           </div>
           <div className="flex flex-wrap justify-center gap-2">
             <button type="button" className="btn-ghost" onClick={onMenu}>

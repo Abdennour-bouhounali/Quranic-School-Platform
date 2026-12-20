@@ -3,12 +3,13 @@ import { Download } from 'lucide-react'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { formatScore } from './format'
+import { lessonUrl, type ReviewLesson } from './review'
 import { downloadBlob, drawScoreCard } from './scoreCard'
 
-type Props = { player: string; grade: string; best: number; className?: string }
+type Props = { player: string; grade: string; best: number; lessons: ReviewLesson[]; className?: string }
 
-/** Downloads the picture with the player's name and highest score. */
-export function ScoreCardButton({ player, grade, best, className }: Props) {
+/** Downloads the picture with the player's name and highest score, their level and the lessons to review. */
+export function ScoreCardButton({ player, grade, best, lessons, className }: Props) {
   const { t, dir, locale } = useI18n()
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
 
@@ -23,6 +24,8 @@ export function ScoreCardButton({ player, grade, best, className }: Props) {
         game: t('train.title'),
         scoreLabel: t('train.best'),
         score: formatScore(best),
+        reviewLabel: t('train.lessonsToReview'),
+        lessons: lessons.map((l) => ({ title: `${t('train.lesson')} ${l.order}: ${l.title}`, url: lessonUrl(l.id) })),
         date: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-DZ-u-nu-latn' : locale, { dateStyle: 'long' }).format(new Date()),
       })
       downloadBlob(blob, `${player.replace(/[\\/:*?"<>|]/g, '')}-${best}.png`)

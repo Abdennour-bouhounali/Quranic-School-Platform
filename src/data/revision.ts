@@ -1,7 +1,7 @@
 import type { QuizQuestion } from './types'
 
 // The grades the train is open for. Add a grade's id to open it; the others show "coming soon".
-export const REVISION_GRADES: readonly string[] = ['history-ibadi-g1', 'history-ibadi-g2']
+export const REVISION_GRADES: readonly string[] = ['history-ibadi-g1', 'history-ibadi-g2', 'history-ibadi-g3']
 
 // Extra questions for the revision train, by lesson id. The train builds its questions from the lessons'
 // own activities; these only top up lessons that have few true/false or multiple-choice ones.
@@ -334,6 +334,30 @@ export const REVISION_EXTRAS: Record<string, QuizQuestion[]> = {
       correctId: 'a',
       explanation: { ar: 'قتله أبناء أخيه اليقظان سنة 294 هـ.', fr: 'Les fils de son frère al-Yaqẓān le tuèrent en 294 H.', en: 'The sons of his brother al-Yaqẓān killed him in 294 AH.' },
     },
+    {
+      id: 'x-force',
+      type: 'mcq',
+      question: { ar: 'على من اعتمدت الدولة الرستمية في قوّتها العسكرية؟', fr: 'Sur qui reposait la force militaire de l’État rustamide ?', en: 'On whom did the Rustamid state’s military strength rest?' },
+      options: [
+        { id: 'a', label: { ar: 'نفوسة', fr: 'Nafūsa', en: 'Nafūsa' } },
+        { id: 'b', label: { ar: 'الأغالبة', fr: 'Les Aghlabides', en: 'The Aghlabids' } },
+        { id: 'c', label: { ar: 'العبيديون', fr: 'Les Ubaydides', en: 'The Ubaydids' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'كانت قوّتها من نفوسة، ولهذا أضعفتها هزيمة مانو.', fr: 'Sa force venait de Nafūsa ; la défaite de Mānū l’affaiblit donc beaucoup.', en: 'Its strength came from Nafūsa, so the defeat at Mānū weakened it badly.' },
+    },
+    {
+      id: 'x-year294',
+      type: 'mcq',
+      question: { ar: 'في أيّ سنةٍ قُتل الإمام أبو حاتم يوسف؟', fr: 'En quelle année l’imam Abū Ḥātim Yūsuf fut-il tué ?', en: 'In which year was Imam Abū Ḥātim Yūsuf killed?' },
+      options: [
+        { id: 'a', label: { ar: '294 هـ', fr: '294 H', en: '294 AH' } },
+        { id: 'b', label: { ar: '283 هـ', fr: '283 H', en: '283 AH' } },
+        { id: 'c', label: { ar: '331 هـ', fr: '331 H', en: '331 AH' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'قتله أبناء أخيه اليقظان سنة 294 هـ.', fr: 'Les fils de son frère al-Yaqẓān le tuèrent en 294 H.', en: 'The sons of his brother al-Yaqẓān killed him in 294 AH.' },
+    },
   ],
   'history-ibadi-g3-s1-l3': [
     {
@@ -347,6 +371,30 @@ export const REVISION_EXTRAS: Record<string, QuizQuestion[]> = {
       ],
       correctId: 'a',
       explanation: { ar: 'انطلق من توزر سنة 331 هـ.', fr: 'Il partit de Tozeur en 331 H.', en: 'He set out from Tozeur in 331 AH.' },
+    },
+    {
+      id: 'x-mahdia',
+      type: 'mcq',
+      question: { ar: 'أيّ مدينةٍ حاصرها أبو يزيد ولم يستطع إسقاطها؟', fr: 'Quelle ville Abū Yazīd assiégea-t-il sans pouvoir la prendre ?', en: 'Which city did Abū Yazīd besiege but fail to take?' },
+      options: [
+        { id: 'a', label: { ar: 'المهدية', fr: 'Mahdia', en: 'Mahdia' } },
+        { id: 'b', label: { ar: 'تاهرت', fr: 'Tāhert', en: 'Tāhert' } },
+        { id: 'c', label: { ar: 'وارجلان', fr: 'Ouargla', en: 'Ouargla' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'حاصرها أيّامًا لكنّه انهزم سنة 334 هـ.', fr: 'Il l’assiégea plusieurs jours, mais fut vaincu en 334 H.', en: 'He besieged it for days but was defeated in 334 AH.' },
+    },
+    {
+      id: 'x-nuh',
+      type: 'mcq',
+      question: { ar: 'إلى أين انتقل أبو نوح بعد رحيل العبيديّين إلى مصر؟', fr: 'Où alla Abū Nūḥ après le départ des Ubaydides pour l’Égypte ?', en: 'Where did Abū Nūḥ go after the Ubaydids left for Egypt?' },
+      options: [
+        { id: 'a', label: { ar: 'وارجلان', fr: 'Ouargla', en: 'Ouargla' } },
+        { id: 'b', label: { ar: 'مصر', fr: 'L’Égypte', en: 'Egypt' } },
+        { id: 'c', label: { ar: 'المهدية', fr: 'Mahdia', en: 'Mahdia' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'انتقل إلى وارجلان لإحياء الحلقات العلمية، ورافق أبو خزر العبيديّين إلى مصر.', fr: 'Il gagna Ouargla pour raviver les cercles d’étude ; Abū Khazar, lui, accompagna les Ubaydides en Égypte.', en: 'He went to Ouargla to revive the study circles, while Abū Khazar went with the Ubaydids to Egypt.' },
     },
   ],
 }

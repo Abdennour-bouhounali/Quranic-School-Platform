@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BellRing, Check, Flag, Lightbulb, Pause, Play, User, Volume2, VolumeX } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BellRing, BookOpenText, Check, Flag, Lightbulb, Pause, Play, User, Volume2, VolumeX } from 'lucide-react'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import type { TrainAudio } from './audio'
 import { POWER } from './constants'
 import { formatScore } from './format'
 import { LANE_COLORS, createRenderer } from './render'
+import { lessonHash, lessonsToReview, shortExplanation, studyTime } from './review'
 import { ScoreCardButton } from './ScoreCardButton'
 import { createRun, jump, multiplier, nextGate, resultOf, revive, roll, steer, step, type Run } from './sim'
 import { keepScore } from './store'
@@ -19,6 +20,7 @@ const KEYS: Record<string, Move> = {
   ArrowLeft: 'left', q: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', z: 'up', w: 'up', ' ': 'up', ArrowDown: 'down', s: 'down',
 }
 const SWIPE = 36 // px
+const STUDY_MIN = 1200 // ms before the study panel can be closed: a key meant for the run must not skip it
 const TIER_KEY = { 1: 'train.tier1', 2: 'train.tier2', 3: 'train.tier3' } as const
 
 type Renderer = ReturnType<typeof createRenderer>
@@ -105,6 +107,9 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
   const rendererRef = useRef<Renderer | null>(null)
   const pausedRef = useRef(paused)
   pausedRef.current = paused
+  // a missed question stops the run until its answer has been read
+  const studying = Boolean(verdict && !verdict.ok)
+  const studyRef = useRef(false)
 
   const say = (text: string) => setCall({ id: performance.now(), text })
 
@@ -126,6 +131,7 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
           say(t(`train.${e.power}`))
           break
         case 'gate':
+          studyRef.current = !e.ok
           setVerdict(game.answers[game.answers.length - 1])
           break
         case 'crashed':
@@ -142,7 +148,7 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
   }
 
   const act = (move: Move) => {
-    if (pausedRef.current || game.status !== 'run') return
+    if (pausedRef.current || studyRef.current || game.status !== 'run') return
     audio.unlock()
     react(MOVES[move](game))
   }
@@ -150,6 +156,12 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
     if (game.status !== 'run' || pausedRef.current) return
     setBest(keepScore(gradeId, player, game.points))
     setPaused(true)
+  }
+  const endStudy = () => {
+    studyRef.current = false
+    setVerdict(null)
+    // a moment to find the lanes again
+    if (game.status === 'run') game.grace = Math.max(game.grace, 1.5)
   }
   const live = useRef({ act, pause })
   live.current = { act, pause }
@@ -180,8 +192,9 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
 
   useEffect(() => {
     if (!verdict || paused) return
-    const id = setTimeout(() => setVerdict(null), verdict.ok ? 2000 : 3800)
+    const id = setTimeout(endStudy, verdict.ok ? 2000 : studyTime(verdict) * 1000)
     return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- endStudy only touches refs and the run
   }, [verdict, paused])
   useEffect(() => {
     if (!call) return
@@ -217,6 +230,7 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
   const sign = verdict?.q ?? nextGate(game)?.q ?? null
   const mult = multiplier(game)
   const sheet = paused || game.status === 'crashed'
+  const review = sheet ? lessonsToReview(game.answers) : []
   const asked = Math.min(game.total, game.answers.length + (verdict ? 0 : 1))
 
   return (
@@ -233,7 +247,7 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
           station={t('train.station')}
           onFrame={(now, dt, renderer) => {
             rendererRef.current = renderer
-            const moving = !pausedRef.current && ['run', 'down', 'arriving'].includes(game.status)
+            const moving = !pausedRef.current && !studyRef.current && ['run', 'down', 'arriving'].includes(game.status)
             if (moving) react(step(game, dt))
             renderer.draw(game, { t: now / 1000, dt: moving ? dt : 0, reduced })
             // numbers go straight into the page: React renders only when the state below changes
@@ -248,6 +262,8 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
           }}
         />
       </div>
+
+      {studying && !sheet && <div className="absolute inset-0 bg-ink/35" aria-hidden />}
 
       <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto flex max-w-5xl flex-col items-center gap-2 p-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:p-3">
         {/* the player and their score, always in sight */}
@@ -316,7 +332,7 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
               exit={{ opacity: 0, transition: { duration: 0.12 } }}
               className="w-full max-w-2xl"
             >
-              <QuestionSign q={sign} verdict={verdict} />
+              <QuestionSign q={sign} verdict={verdict} onContinue={endStudy} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -338,7 +354,7 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
       </div>
 
       {/* the four moves; left is left whatever the language */}
-      {!sheet && (
+      {!sheet && !studying && (
         <div dir="ltr" className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-between p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-5">
           <div className="flex gap-2">
             <MoveButton label={t('train.left')} onMove={() => act('left')}><ArrowLeft className="h-7 w-7" aria-hidden /></MoveButton>
@@ -354,6 +370,7 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
       {sheet && (
         <Sheet title={t(paused ? 'train.paused' : game.cause === 'caught' ? 'train.caught' : 'train.fell')}>
           {!paused && <p className="text-ink-soft">{t('train.fellText')}</p>}
+          <LevelBadge>{gradeTitle}</LevelBadge>
           <ScoreLines player={player} points={game.points} best={best} />
           <button
             type="button"
@@ -367,7 +384,30 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
           >
             <Play className="h-5 w-5" aria-hidden /> {t('train.resume')}
           </button>
-          {!paused && <ScoreCardButton player={player} grade={gradeTitle} best={best} className="w-full justify-center" />}
+          {!paused && review.length > 0 && (
+            <section className="rounded-2xl border border-gold-soft bg-white p-3 text-start">
+              <h3 className="font-semibold">{t('train.lessonsToReview')}</h3>
+              <ul className="mt-1">
+                {review.map((l) => (
+                  <li key={l.id}>
+                    {/* a new tab: the run waits here */}
+                    <a
+                      href={lessonHash(l.id)}
+                      target="_blank"
+                      rel="noopener"
+                      className="flex min-h-11 items-center gap-2 py-1 font-semibold leading-snug text-emerald-deep underline decoration-gold-soft decoration-2 underline-offset-4"
+                    >
+                      <BookOpenText className="h-4 w-4 shrink-0" aria-hidden />
+                      <span>
+                        {t('train.lesson')} <span className="num">{l.order}</span>: {l.title}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {!paused && <ScoreCardButton player={player} grade={gradeTitle} best={best} lessons={review} className="w-full justify-center" />}
           <button type="button" className="btn-ghost w-full justify-center" onClick={() => onOver(resultOf(game))}>
             <Flag className="h-5 w-5" aria-hidden /> {t('train.end')}
           </button>
@@ -378,6 +418,10 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
 }
 
 // ── pieces ───────────────────────────────────────────────────────────────────
+
+export function LevelBadge({ children }: { children: ReactNode }) {
+  return <p className="mx-auto w-fit rounded-full border border-gold-soft bg-white px-4 py-1 font-semibold text-emerald-deep">{children}</p>
+}
 
 export function ScoreLines({ player, points, best }: { player: string; points: number; best: number }) {
   const { t } = useI18n()
@@ -395,7 +439,7 @@ export function ScoreLines({ player, points, best }: { player: string; points: n
 }
 
 /** The question, then the three answers in the order of the lanes on the screen. */
-function QuestionSign({ q, verdict }: { q: TrainQuestion; verdict: Answer | null }) {
+function QuestionSign({ q, verdict, onContinue }: { q: TrainQuestion; verdict: Answer | null; onContinue: () => void }) {
   const { t, dir } = useI18n()
   return (
     <div className={cn('rounded-3xl border-2 bg-cream-soft p-3 text-center shadow-card sm:p-4', verdict ? (verdict.ok ? 'border-emerald-leaf' : 'border-gold') : 'border-white')}>
@@ -424,12 +468,47 @@ function QuestionSign({ q, verdict }: { q: TrainQuestion; verdict: Answer | null
           )
         })}
       </div>
-      {verdict && (
+      {verdict?.ok && (
         <p role="status" className="mt-2 flex items-center justify-center gap-1.5 text-sm font-bold text-emerald-deep sm:text-base">
-          {verdict.ok ? <Check className="h-4 w-4 shrink-0" strokeWidth={3} aria-hidden /> : <Lightbulb className="h-4 w-4 shrink-0 text-gold" aria-hidden />}
-          {verdict.ok ? t('train.wellDone') : `${t('train.answerWas')} ${q.values[q.good].text}`}
+          <Check className="h-4 w-4 shrink-0" strokeWidth={3} aria-hidden /> {t('train.wellDone')}
         </p>
       )}
+      {verdict && !verdict.ok && <Study answer={verdict} onContinue={onContinue} />}
+    </div>
+  )
+}
+
+/** A missed question: its answer, large, and the time to read it. The run waits behind. */
+function Study({ answer, onContinue }: { answer: Answer; onContinue: () => void }) {
+  const { t } = useI18n()
+  const [since] = useState(() => performance.now())
+  const { q } = answer
+  const why = shortExplanation(q.explanation)
+  return (
+    <div className="mt-3 space-y-3">
+      <div role="status" className="rounded-2xl bg-emerald-pale p-3 sm:p-4">
+        <p className="flex items-center justify-center gap-1.5 text-sm font-semibold text-emerald-deep sm:text-base">
+          <Lightbulb className="h-5 w-5 shrink-0 text-gold" aria-hidden /> {t('train.answerWas')}
+        </p>
+        <p className="mt-1 text-xl font-bold leading-snug text-ink sm:text-3xl">{q.values[q.good].text}</p>
+        {why && <p className="mt-2 text-[15px] leading-relaxed text-ink-soft sm:text-lg">{why}</p>}
+      </div>
+      <button
+        type="button"
+        autoFocus
+        className="btn-primary pointer-events-auto relative w-full justify-center overflow-hidden"
+        onClick={() => performance.now() - since > STUDY_MIN && onContinue()}
+      >
+        <Play className="h-5 w-5" aria-hidden /> {t('train.gotIt')}
+        {/* the time left before the run goes on by itself */}
+        <motion.span
+          className="absolute inset-x-0 bottom-0 h-1.5 origin-center bg-gold-soft"
+          initial={{ scaleX: 1 }}
+          animate={{ scaleX: 0 }}
+          transition={{ duration: studyTime(answer), ease: 'linear' }}
+          aria-hidden
+        />
+      </button>
     </div>
   )
 }

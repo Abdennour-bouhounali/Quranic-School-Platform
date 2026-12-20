@@ -98,7 +98,8 @@ A three-lane runner, ported from "Les rails de Zéro" (smarter-academy-fr) and r
 - `src/data/revision.ts` holds `REVISION_GRADES` (grades the game is open for; the others show "coming soon"), the extra questions and the skipped ones.
 - `sim.ts` + `track.ts` are the rules (no DOM), `render.ts` draws the canvas, `TrainBoard.tsx` is the interface over it.
 - `store.ts` keeps the player's name, highest score and questions already asked in localStorage, per grade and name. Nothing is sent.
-- `scoreCard.ts` draws the downloadable PNG with the name and highest score.
+- A missed question stops the run (`studyTime` in `review.ts`) so the right answer can be read; the player can go on sooner.
+- `scoreCard.ts` draws the downloadable PNG: level, name, highest score, and the lessons to review with their address and a QR code.
 
 ## Localization
 

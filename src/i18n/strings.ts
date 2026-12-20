@@ -3,7 +3,7 @@ import type { LocalizedText } from './types'
 // Interface strings only. Lesson content lives in src/data/lessons/*.
 export const ui = {
   app: {
-    brand: { ar: 'مدرسة قرآنية', fr: 'École Coranique', en: 'Quranic School' },
+    brand: { ar: 'مدرسة إمبارشن القرآنية', fr: 'École coranique Imbarchen', en: 'Imbarchen Quranic School' },
     tagline: { ar: 'اكتشف · تفاعل · تذكّر', fr: 'Découvre · Interagis · Retiens', en: 'Discover · Interact · Remember' },
   },
   home: {
@@ -236,7 +236,9 @@ export const ui = {
     tier3: { ar: 'صعب', fr: 'Difficile', en: 'Hard' },
     lesson: { ar: 'الدرس', fr: 'Leçon', en: 'Lesson' },
     closedLane: { ar: 'سكّة مغلقة', fr: 'Voie fermée', en: 'Closed track' },
-    answerWas: { ar: 'الجواب:', fr: 'La réponse :', en: 'The answer:' },
+    answerWas: { ar: 'الجواب الصحيح:', fr: 'La bonne réponse :', en: 'The right answer:' },
+    gotIt: { ar: 'فهمت، أتابع', fr: 'J’ai compris, je continue', en: 'Got it, keep going' },
+    lessonsToReview: { ar: 'دروسٌ للمراجعة', fr: 'Leçons à réviser', en: 'Lessons to review' },
     pause: { ar: 'توقّف مؤقّت', fr: 'Pause', en: 'Pause' },
     paused: { ar: 'استراحة قصيرة', fr: 'Petite pause', en: 'Short break' },
     resume: { ar: 'تابع الركض', fr: 'Reprendre la course', en: 'Keep running' },
