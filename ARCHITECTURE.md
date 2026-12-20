@@ -98,8 +98,8 @@ A three-lane runner, ported from "Les rails de Zéro" (smarter-academy-fr) and r
 - `src/data/revision.ts` holds `REVISION_GRADES` (grades the game is open for; the others show "coming soon"), the extra questions and the skipped ones.
 - `sim.ts` + `track.ts` are the rules (no DOM), `render.ts` draws the canvas, `TrainBoard.tsx` is the interface over it.
 - `store.ts` keeps the player's name, highest score and questions already asked in localStorage, per grade and name. Nothing is sent.
-- Three hearts (`LIVES`) per game, one lost per fall, never earned back. Without hearts the game is over and begins again from zero (first question, score 0, three hearts); the best score is kept. The run opens in full screen where the browser allows it (`FullscreenButton.tsx`).
-- A missed question shows its answer for at least 10 s, then the run starts again from the first question with the same questions (lanes reshuffled, score 0, best kept). A true/false question also stops the run when right. See `stopsRun` and `studySeconds` in `review.ts`.
+- Three hearts (`LIVES`) per game, one lost per fall or missed question, never earned back. While one is left the run continues from the same place with its score; without hearts the game is over and begins again from zero (first question, score 0, three hearts); the best score is kept. The run opens in full screen where the browser allows it (`FullscreenButton.tsx`).
+- A missed question shows its answer for at least 10 s, then the run continues with the next question. The new game after a game over asks the same questions, lanes reshuffled. A true/false question also stops the run when right. See `stopsRun` and `studySeconds` in `review.ts`.
 - `runner.ts` draws the runner (white cap, checked shirt, pleated saroual).
 - `scoreCard.ts` draws the downloadable PNG: level, name, highest score, and the lessons to review with their address and a QR code.
 

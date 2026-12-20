@@ -16,7 +16,7 @@ const signAhead = (gate: Entity) => Math.max(GATES.clearMin - 10, speedAt(gate.z
 export type Run = ReturnType<typeof createRun>
 
 /** `questions` are asked in the order given; `autopilot` runs alone, without falls (the background of the menu). */
-export function createRun(seed: number, questions: TrainQuestion[], { autopilot = false, bot = false, falls = 0 } = {}) {
+export function createRun(seed: number, questions: TrainQuestion[], { autopilot = false, bot = false } = {}) {
   const game = {
     autopilot,
     // the autopilot drives but can fall (tests)
@@ -39,8 +39,8 @@ export function createRun(seed: number, questions: TrainQuestion[], { autopilot 
     status: 'run' as 'run' | 'down' | 'crashed' | 'arriving' | 'over',
     cause: 'train' as CrashCause,
     downT: 0,
-    // falls since the start; a new beginning after a mistake keeps them (nothing gives a heart back)
-    falls,
+    // hearts lost since the start, by a fall or a missed question; nothing gives one back
+    lost: 0,
     stumbleT: 0,
     // `alert`: a bump, it fades; `held`: missed gates, only a right answer takes them back
     guard: { gap: GUARD.start, x: 0, y: 0, near: true, alert: false, alertT: 0, held: 0, fleeT: 0, cause: null as string | null },
@@ -146,7 +146,7 @@ export function roll(game: Run): RunEvent[] {
 }
 
 /** No hearts left: the game is over, it can only begin again. */
-export const outOfLives = (game: Run) => game.falls >= LIVES
+export const outOfLives = (game: Run) => game.lost >= LIVES
 
 /** Go on after a fall, while there are hearts: the lanes ahead are cleared, a moment without hits. */
 export function revive(game: Run) {
@@ -198,7 +198,7 @@ export function groundAt(game: Run) {
 function crash(game: Run, cause: CrashCause, events: RunEvent[]) {
   if (game.autopilot) return
   game.status = 'down'
-  game.falls += 1
+  game.lost += 1
   game.downT = 0
   game.cause = cause
   game.rolling = 0
@@ -238,7 +238,7 @@ function guardStep(game: Run, dir: number, cause: 'stumble' | 'wrong' | 'ignored
   }
   // the last step, or a second stumble while he is still on his heels
   const again = cause === 'stumble' && g.alert
-  // (a missed gate never catches him: the board begins the run again)
+  // (a missed gate never catches him: it has already cost a heart)
   if (cause === 'stumble' && (again || guardSteps(game) + 1 >= GUARD.caught) && game.grace <= 0) {
     crash(game, 'caught', events)
     return true
@@ -294,7 +294,10 @@ function judgeGate(game: Run, gate: Entity, events: RunEvent[]) {
     game.multStep = Math.min(MULT_MAX - 1, game.multStep + 1)
     game.coins += GATE_COINS
     game.points += 100 * multiplier(game)
-  } else game.multStep = Math.max(0, game.multStep - 1)
+  } else {
+    game.multStep = Math.max(0, game.multStep - 1)
+    game.lost += 1
+  }
   game.answers.push({ q: gate.q, lane: ignored ? null : lane, ok })
   events.push({ type: 'gate', ok, ignored, lane })
   if (game.t >= GATES.warmup) guardStep(game, ok ? -1 : 1, ok ? 'right' : ignored ? 'ignored' : 'wrong', events)

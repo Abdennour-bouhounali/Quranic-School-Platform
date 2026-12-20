@@ -168,14 +168,18 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
     setPaused(true)
   }
   /** Back to the first question, with the same questions and the score at 0. */
-  const beginAgain = (falls: number) => setGame(createRun(Math.floor(Math.random() * 1e9), questions.map(relane), { falls }))
+  const beginAgain = () => setGame(createRun(Math.floor(Math.random() * 1e9), questions.map(relane)))
   const endStudy = () => {
     // a second press while the panel leaves
     if (!studyRef.current) return
     studyRef.current = false
     setVerdict(null)
-    // a mistake: begin again, with the hearts that are left
-    if (verdict && !verdict.ok) return beginAgain(game.falls)
+    // the mistake took the last heart: the game over sheet
+    if (outOfLives(game)) {
+      game.status = 'crashed'
+      setBest(keepScore(gradeId, player, game.points))
+      return
+    }
     // a moment to find the lanes again
     if (game.status === 'run') game.grace = Math.max(game.grace, 1.5)
   }
@@ -250,7 +254,7 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
 
   const sign = verdict?.q ?? nextGate(game)?.q ?? null
   const mult = multiplier(game)
-  const hearts = Math.max(0, LIVES - game.falls)
+  const hearts = Math.max(0, LIVES - game.lost)
   const sheet = paused || game.status === 'crashed'
   const review = sheet ? lessonsToReview([...missed.current.values()]) : []
   const asked = Math.min(game.total, game.answers.length + (verdict ? 0 : 1))
@@ -363,7 +367,7 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
               exit={{ opacity: 0, transition: { duration: 0.12 } }}
               className="w-full max-w-2xl"
             >
-              <QuestionSign q={sign} verdict={verdict} onContinue={endStudy} />
+              <QuestionSign q={sign} verdict={verdict} hearts={hearts} onContinue={endStudy} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -417,11 +421,11 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
             onClick={() => {
               audio.unlock()
               if (paused) setPaused(false)
-              else if (outOfLives(game)) beginAgain(0)
+              else if (outOfLives(game)) beginAgain()
               else if (revive(game)) render()
             }}
           >
-            <Play className="h-5 w-5" aria-hidden /> {t(!paused && outOfLives(game) ? 'train.restartFromZero' : 'train.resume')}
+            {!paused && outOfLives(game) ? <RotateCcw className="h-5 w-5" aria-hidden /> : <Play className="h-5 w-5" aria-hidden />} {t(!paused && outOfLives(game) ? 'train.restartFromZero' : 'train.resume')}
           </button>
           {!paused && review.length > 0 && (
             <section className="rounded-2xl border border-gold-soft bg-white p-3 text-start">
@@ -478,7 +482,7 @@ export function ScoreLines({ player, points, best }: { player: string; points: n
 }
 
 /** The question, then the three answers in the order of the lanes on the screen. */
-function QuestionSign({ q, verdict, onContinue }: { q: TrainQuestion; verdict: Answer | null; onContinue: () => void }) {
+function QuestionSign({ q, verdict, hearts, onContinue }: { q: TrainQuestion; verdict: Answer | null; hearts: number; onContinue: () => void }) {
   const { t, dir } = useI18n()
   return (
     <div className={cn('rounded-3xl border-2 bg-cream-soft p-3 text-center shadow-card sm:p-4', verdict ? (verdict.ok ? 'border-emerald-leaf' : 'border-gold') : 'border-white')}>
@@ -512,13 +516,13 @@ function QuestionSign({ q, verdict, onContinue }: { q: TrainQuestion; verdict: A
           <Check className="h-4 w-4 shrink-0" strokeWidth={3} aria-hidden /> {t('train.wellDone')}
         </p>
       )}
-      {verdict && stopsRun(verdict) && <Study answer={verdict} onContinue={onContinue} />}
+      {verdict && stopsRun(verdict) && <Study answer={verdict} hearts={hearts} onContinue={onContinue} />}
     </div>
   )
 }
 
 /** The answer, large, and the time to read it. The run waits behind; the button opens after `studySeconds`. */
-function Study({ answer, onContinue }: { answer: Answer; onContinue: () => void }) {
+function Study({ answer, hearts, onContinue }: { answer: Answer; hearts: number; onContinue: () => void }) {
   const { t } = useI18n()
   const [left, setLeft] = useState(() => studySeconds(answer))
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -547,7 +551,17 @@ function Study({ answer, onContinue }: { answer: Answer; onContinue: () => void 
         <p className="mt-1 text-xl font-bold leading-snug text-ink sm:text-3xl">{q.values[q.good].text}</p>
         {why && <p className="mt-2 text-[15px] leading-relaxed text-ink-soft sm:text-lg">{why}</p>}
       </div>
-      {!answer.ok && <p className="text-sm font-semibold text-ink sm:text-base">{t('train.startAgainText')}</p>}
+      {!answer.ok && (
+        <p className="text-sm font-semibold text-ink sm:text-base">
+          {hearts > 0 ? (
+            <>
+              {t('train.heartLost')} {t('train.lives')}: <b className="num">{hearts}</b>
+            </>
+          ) : (
+            t('train.outOfLives')
+          )}
+        </p>
+      )}
       <button
         ref={buttonRef}
         type="button"
@@ -555,8 +569,8 @@ function Study({ answer, onContinue }: { answer: Answer; onContinue: () => void 
         className="btn-primary pointer-events-auto w-full justify-center disabled:opacity-60"
         onClick={onContinue}
       >
-        {answer.ok ? <Play className="h-5 w-5" aria-hidden /> : <RotateCcw className="h-5 w-5" aria-hidden />}
-        {t(answer.ok ? 'train.gotIt' : 'train.startAgain')}
+        {hearts > 0 ? <Play className="h-5 w-5" aria-hidden /> : <Flag className="h-5 w-5" aria-hidden />}
+        {t(hearts > 0 ? 'train.gotIt' : 'train.seeScore')}
         {!ready && <span className="num" dir="ltr">({left})</span>}
       </button>
     </div>
