@@ -191,7 +191,7 @@ export function extendTrack(track: Track, upTo: number, question: () => TrainQue
       const clear = Math.max(GATES.clearMin, Math.min(SPEED.max, speedAt(z + 120)) * (q.read + 0.6))
       const gz = z + clear
       dealGate(track, add(track, { kind: 'gate', lane: -1, z0: gz, z1: gz, z: gz, passed: false }), q)
-      track.zGen = gz + GATES.after
+      track.zGen = gz + GATES.after * speedAt(gz)
       track.nextGate = track.zGen + GATES.play * speedAt(gz)
       continue
     }

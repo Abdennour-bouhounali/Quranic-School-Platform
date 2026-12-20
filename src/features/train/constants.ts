@@ -40,9 +40,9 @@ export const GATE_COINS = 10
 export const GATES = {
   first: 90, // metres before the first question's clear stretch
   warmup: 45, // seconds during which a missed gate does not move the guard
-  play: 6.5, // seconds of pure running between two questions
+  play: 5, // seconds of pure running between two questions
   clearMin: 60,
-  after: 14, // clear metres after a gate
+  after: 4.5, // seconds of clear road after a gate: the answer's panel hides it for 2 s, then the eyes need a moment
 }
 
 export const AHEAD = 190 // how far the track is built

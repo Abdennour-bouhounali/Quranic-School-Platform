@@ -94,7 +94,7 @@ Components read content only through `src/data/index.ts`. To move to a backend, 
 
 A three-lane runner, ported from "Les rails de Zéro" (smarter-academy-fr) and recoloured to this platform's palette.
 
-- `questions.ts` builds a run from the published lessons of a grade: one question per lesson, lesson 1 → latest, three times (true/false, then multiple choice, then matching/ordering). A lesson with entries in `REVISION_EASY` (`data/revision.ts`; all of grade 3) opens with one of those simple questions instead, and its true/false ones join the second round. A newly published lesson joins by itself.
+- `questions.ts` builds a run from the published lessons of a grade: every question of the grade (more than 100), simplest first: `REVISION_EASY` (`data/revision.ts`), true/false, multiple choice, then matching/ordering; each group turns through the lessons, lesson 1 → latest. A newly published lesson joins by itself.
 - `src/data/revision.ts` holds `REVISION_GRADES` (grades the game is open for; the others show "coming soon"), the extra questions and the skipped ones.
 - `sim.ts` + `track.ts` are the rules (no DOM), `render.ts` draws the canvas, `TrainBoard.tsx` is the interface over it.
 - `store.ts` keeps the player's name, highest score and questions already asked in localStorage, per grade and name. Nothing is sent.

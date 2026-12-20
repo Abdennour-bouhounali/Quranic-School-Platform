@@ -5,7 +5,7 @@ import type { Tier, TrainQuestion, TrainValue } from './types'
 
 // Turns the published lessons of a grade into the questions of a run. Nothing is listed by hand: a lesson
 // joins the train as soon as it is published.
-//   tier 1 (easy)    the lesson's simple questions (data/revision.ts) if it has some; otherwise true or false: blitz statements, quiz true/false
+//   tier 1 (easy)    the simple questions of data/revision.ts, then true or false: blitz statements, quiz true/false
 //   tier 2 (medium)  three answers: quiz multiple choice, journey stops
 //   tier 3 (hard)    which one goes with X, which came first: matching, ordering, placement
 
@@ -90,12 +90,16 @@ function draftsOf(lesson: Lesson): Draft[] {
       }
     }
   }
-  // placement cards lean on their activity's setting: only used when a lesson has no better hard question
   const easy = getRevisionEasy(lesson.id).flatMap(fromQuiz).map((d): Draft => ({ ...d, tier: 1 }))
-  // a lesson with simple questions opens with them: its true/false ones come in the next round
-  if (easy.length) for (const d of drafts) if (d.tier === 1) d.tier = 2
   drafts.unshift(...easy)
-  const usable = drafts.filter((d) => isReadable(d) && !isSkippedInRevision(lesson.id, d.id))
+  // the same question with the same answer is asked once, in its simplest form
+  const once = new Set<string>()
+  const isNew = (d: Draft) => {
+    const key = `${d.question.ar}|${d.form === 'pick' ? d.right.ar : d.truth}`
+    return !once.has(key) && Boolean(once.add(key))
+  }
+  const usable = drafts.filter((d) => isReadable(d) && !isSkippedInRevision(lesson.id, d.id) && isNew(d))
+  // placement cards lean on their activity's setting: only used when a lesson has no better hard question
   return usable.some((d) => d.tier === 3) ? usable : [...usable, ...placement.filter(isReadable)]
 }
 
@@ -156,19 +160,27 @@ export function questionBank(gradeId: string, locale: Locale): TrainQuestion[] {
 }
 
 /**
- * One run: easy, then medium, then hard; each time through every lesson, from the first to the latest.
- * Questions not asked yet (`seen`) come first, so playing again brings new ones.
+ * One run: every question of the grade, from the simplest to the hardest (simple questions, true or false, three
+ * answers, hard ones), each group turning through the lessons from the first to the latest.
+ * Questions not asked yet (`seen`) come first in their group, so playing again brings new ones.
  */
 export function buildRun(gradeId: string, locale: Locale, seen: ReadonlySet<string>): TrainQuestion[] {
   const pools = getRevisionLessons(gradeId).map((lesson) => ({ lesson, drafts: draftsOf(lesson) }))
-  const tiers: Tier[] = [1, 2, 3]
-  return tiers.flatMap((tier) =>
-    pools.flatMap(({ lesson, drafts }) => {
-      // a lesson without a question of this tier gives an easier one: every lesson is in every pass
-      const pool = [tier, tier - 1, 1, 2, 3].map((n) => drafts.filter((d) => d.tier === n)).find((p) => p.length) ?? []
-      const fresh = pool.filter((d) => !seen.has(`${lesson.id}/${d.id}`))
-      const from = fresh.length ? fresh : pool
-      return from.length ? [resolve(lesson, from[Math.floor(Math.random() * from.length)], locale)] : []
-    }),
-  )
+  const groups: ((d: Draft) => boolean)[] = [
+    (d) => d.tier === 1 && d.form === 'pick',
+    (d) => d.tier === 1 && d.form === 'judge',
+    (d) => d.tier === 2,
+    (d) => d.tier === 3,
+  ]
+  return groups.flatMap((inGroup, g) => {
+    const rows = pools.map(({ lesson, drafts }) => {
+      const list = drafts.filter(inGroup)
+      // the simple ones keep their order in data/revision.ts
+      const mixed = g === 0 ? list : shuffle(list)
+      const asked = (d: Draft) => seen.has(`${lesson.id}/${d.id}`)
+      return { lesson, list: [...mixed.filter((d) => !asked(d)), ...mixed.filter(asked)] }
+    })
+    const rounds = Math.max(0, ...rows.map((r) => r.list.length))
+    return Array.from({ length: rounds }, (_, i) => rows.flatMap(({ lesson, list }) => (list[i] ? [resolve(lesson, list[i], locale)] : []))).flat()
+  })
 }
