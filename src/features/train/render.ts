@@ -1,3 +1,4 @@
+import { runnerBody, runnerCrouch } from './runner'
 import { C, FONT } from './palette'
 import { BARRIER, DRAW_FAR, GATE, SPEED, TRAIN, laneX } from './constants'
 import { CAMERA_BACK, groundAt, isFlying, laneOf, type Run } from './sim'
@@ -643,11 +644,11 @@ export function createRenderer(canvas: HTMLCanvasElement, labels: Labels) {
       // dizzy stars over his head
       for (let i = 0; i < 3; i += 1) {
         const a = t * 5 + (i * Math.PI * 2) / 3
-        star(ctx, Math.cos(a) * 38, -182 + Math.sin(a) * 9, 9, '#D8B26A')
+        star(ctx, Math.cos(a) * 38, -202 + Math.sin(a) * 9, 9, '#D8B26A')
       }
     } else if (game.rolling > 0 && !game.air) {
       ctx.rotate(lean)
-      runnerBall(ctx, t)
+      runnerCrouch(ctx, t)
     } else {
       const wobble = game.stumbleT > 0 ? Math.sin(t * 40) * 0.16 * (game.stumbleT / 0.6) : 0
       ctx.rotate(lean + wobble)
@@ -834,8 +835,6 @@ export function createRenderer(canvas: HTMLCanvasElement, labels: Labels) {
 
 // ── the drawings of the runner (one unit = 1 cm, his feet at 0, up is −y) ───────────
 
-type Pose = 'run' | 'jump' | 'slam' | 'fly' | 'fall'
-
 function star(ctx: Ctx, x: number, y: number, r: number, color: string) {
   ctx.fillStyle = color
   ctx.beginPath()
@@ -846,217 +845,6 @@ function star(ctx: Ctx, x: number, y: number, r: number, color: string) {
   }
   ctx.closePath()
   ctx.fill()
-}
-
-function limb(ctx: Ctx, pts: Pt[], width: number) {
-  ctx.strokeStyle = INK
-  ctx.lineWidth = width
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
-  ctx.beginPath()
-  ctx.moveTo(pts[0][0], pts[0][1])
-  for (let i = 1; i < pts.length; i += 1) ctx.lineTo(pts[i][0], pts[i][1])
-  ctx.stroke()
-}
-
-function foot(ctx: Ctx, x: number, y: number, lifted: boolean, spring = false) {
-  if (spring) {
-    // the springs under his shoes: a coral coil
-    ctx.strokeStyle = C.coral
-    ctx.lineWidth = 3.5
-    ctx.lineJoin = 'round'
-    ctx.beginPath()
-    ctx.moveTo(x - 7, y + 5)
-    for (let i = 0; i < 4; i += 1) ctx.lineTo(x + (i % 2 ? -7 : 7), y + 9 + i * 4)
-    ctx.stroke()
-  }
-  ctx.fillStyle = C.turq
-  ctx.strokeStyle = INK
-  ctx.lineWidth = 4
-  ctx.beginPath()
-  // lifted behind him, the sole faces us: a wider, rounder shoe
-  ctx.ellipse(x, y, lifted ? 13 : 12, lifted ? 9 : 7, 0, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.stroke()
-}
-
-/**
- * the runner from behind. `pose`: run | jump | slam | fly | fall; `phase` the run cycle (radians).
- */
-function runnerBody(ctx: Ctx, { phase, pose, t, jet = false, spring = false }: { phase: number; pose: Pose; t: number; jet?: boolean; spring?: boolean }) {
-  const s = Math.sin(phase)
-  const bob = pose === 'run' ? -Math.abs(Math.cos(phase)) * 6 : 0
-  // legs
-  for (const side of [-1, 1]) {
-    const hipX = side * 11
-    const hipY = -60 + bob
-    let knee: Pt
-    let ft: Pt
-    let lifted = false
-    if (pose === 'run') {
-      const sw = side < 0 ? s : -s; // +1: the leg reaches forward (away), −1: it kicks back toward us
-      const kick = Math.max(0, -sw)
-      const reach = Math.max(0, sw)
-      ft = [side * (13 - kick * 3), -kick * 36 - reach * 6]
-      knee = [side * (15 + kick * 2), -30 - kick * 14 - reach * 4 + bob * 0.5]
-      lifted = kick > 0.25
-    } else if (pose === 'jump') {
-      ft = [side * 16, -26]
-      knee = [side * 20, -42]
-      lifted = true
-    } else if (pose === 'fly') {
-      const dangle = Math.sin(t * 6 + side) * 4
-      ft = [side * 12, -4 + dangle]
-      knee = [side * 13, -30]
-    } else if (pose === 'fall') {
-      ft = [side * 22, -6]
-      knee = [side * 18, -30]
-    } else {
-      // slam: straight legs, down fast
-      ft = [side * 10, 0]
-      knee = [side * 11, -30]
-    }
-    limb(ctx, [[hipX, hipY], knee, ft], 9)
-    foot(ctx, ft[0], ft[1], lifted, spring)
-  }
-  ctx.save()
-  ctx.translate(0, bob + (pose === 'jump' ? -4 : 0))
-  // arms, behind the body when they swing back
-  const armUp = pose === 'jump' || pose === 'fall'
-  const hands = [-1, 1].map((side): Pt => {
-    if (armUp) return [side * 40, -132]
-    if (pose === 'fly') return [side * 38, -84]
-    const sw = side < 0 ? -s : s
-    return [side * (33 - Math.max(0, sw) * 4), -76 - sw * 16]
-  })
-  ;[-1, 1].forEach((side, i) => {
-    limb(ctx, [[side * 22, -104], [side * 30, -92], hands[i]], 7)
-  })
-  // the body: a white egg, a teal belt, the battery pack on his back
-  ctx.fillStyle = '#ffffff'
-  ctx.strokeStyle = INK
-  ctx.lineWidth = 4.5
-  ctx.beginPath()
-  ctx.ellipse(0, -86, 27, 29, 0, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.stroke()
-  ctx.strokeStyle = C.turq
-  ctx.lineWidth = 5
-  ctx.beginPath()
-  ctx.ellipse(0, -72, 23, 6, 0, 0.15, Math.PI - 0.15)
-  ctx.stroke()
-  if (jet) {
-    // the jetpack: a blue case, two nozzles, two flames
-    ctx.fillStyle = BLUE
-    ctx.strokeStyle = INK
-    ctx.lineWidth = 3.5
-    ctx.beginPath()
-    ctx.roundRect(-19, -112, 38, 40, 8)
-    ctx.fill()
-    ctx.stroke()
-    for (const nx of [-10, 10]) {
-      const fl = 26 + Math.sin(t * 40 + nx) * 8
-      ctx.fillStyle = '#D8B26A'
-      ctx.beginPath()
-      ctx.moveTo(nx - 7, -70)
-      ctx.lineTo(nx + 7, -70)
-      ctx.lineTo(nx, -70 + fl)
-      ctx.closePath()
-      ctx.fill()
-      ctx.fillStyle = '#FFF4D2'
-      ctx.beginPath()
-      ctx.moveTo(nx - 3.5, -70)
-      ctx.lineTo(nx + 3.5, -70)
-      ctx.lineTo(nx, -70 + fl * 0.55)
-      ctx.closePath()
-      ctx.fill()
-    }
-  } else {
-    ctx.fillStyle = '#D8B26A'
-    ctx.strokeStyle = INK
-    ctx.lineWidth = 3
-    ctx.beginPath()
-    ctx.roundRect(-11, -101, 22, 15, 4)
-    ctx.fill()
-    ctx.stroke()
-    ctx.fillStyle = INK
-    ctx.fillRect(-5, -97, 10, 3)
-  }
-  // hands in front of the body when they swing forward (they hide behind it otherwise)
-  hands.forEach(([hx, hy]) => {
-    ctx.fillStyle = '#ffffff'
-    ctx.strokeStyle = INK
-    ctx.lineWidth = 3.5
-    ctx.beginPath()
-    ctx.arc(hx, hy, 7.5, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.stroke()
-  })
-  // the head: the back of his rounded screen-head, two teal ears, the antenna that sways
-  const nod = pose === 'run' ? Math.sin(phase * 2) * 1.5 : 0
-  ctx.fillStyle = '#ffffff'
-  ctx.strokeStyle = INK
-  ctx.lineWidth = 4.5
-  ctx.beginPath()
-  ctx.roundRect(-28, -158 + nod, 56, 40, 16)
-  ctx.fill()
-  ctx.stroke()
-  ctx.fillStyle = '#DCE9E1'
-  ctx.beginPath()
-  ctx.roundRect(-18, -150 + nod, 36, 9, 4.5)
-  ctx.fill()
-  for (const ex of [-1, 1]) {
-    ctx.fillStyle = C.turq
-    ctx.strokeStyle = INK
-    ctx.lineWidth = 3
-    ctx.beginPath()
-    ctx.ellipse(ex * 30, -138 + nod, 5, 8, 0, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.stroke()
-  }
-  const sway = pose === 'run' ? Math.sin(phase) * 5 : pose === 'jump' ? -4 : 0
-  limb(ctx, [[0, -158 + nod], [sway * 0.5, -168], [sway, -174]], 3.5)
-  ctx.fillStyle = '#B88A3E'
-  ctx.strokeStyle = INK
-  ctx.lineWidth = 2.5
-  ctx.beginPath()
-  ctx.arc(sway, -178, 6.5, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.stroke()
-  ctx.restore()
-}
-
-/** the runner rolled into a ball, under a board. */
-function runnerBall(ctx: Ctx, t: number) {
-  const a = t * 16
-  ctx.fillStyle = '#ffffff'
-  ctx.strokeStyle = INK
-  ctx.lineWidth = 4.5
-  ctx.beginPath()
-  ctx.ellipse(0, -40, 40, 38, 0, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.stroke()
-  ctx.save()
-  ctx.beginPath()
-  ctx.ellipse(0, -40, 38, 36, 0, 0, Math.PI * 2)
-  ctx.clip()
-  ctx.strokeStyle = C.turq
-  ctx.lineWidth = 7
-  for (let k = 0; k < 2; k += 1) {
-    const y = -40 + Math.sin(a + k * Math.PI) * 30
-    ctx.beginPath()
-    ctx.moveTo(-44, y)
-    ctx.quadraticCurveTo(0, y + 10, 44, y)
-    ctx.stroke()
-  }
-  ctx.restore()
-  ctx.fillStyle = '#B88A3E'
-  ctx.strokeStyle = INK
-  ctx.lineWidth = 2.5
-  ctx.beginPath()
-  ctx.arc(Math.cos(a) * 30, -40 + Math.sin(a) * 30, 6, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.stroke()
 }
 
 /**

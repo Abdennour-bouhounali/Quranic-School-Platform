@@ -31,6 +31,7 @@ export const POWER = { magnet: 10, jetpack: 8, double: 14, spring: 12, flight: 7
 // him back one; after `caught` steps he catches up (and the learner simply starts again from there).
 export const GUARD = { start: 2.6, catch: 2.2, held: [3.5, 2.6], close: 6, back: 0.55, gone: 9, revive: 5.5, rush: 7, flee: 3.5, fleeFor: 1.2, caught: 3 }
 
+export const LIVES = 3 // hearts for a game; without any, the game begins again from zero
 export const GRACE = 2.2 // seconds without a hit after starting again
 export const COMBO_WINDOW = 3.2
 export const MULT_MAX = 8

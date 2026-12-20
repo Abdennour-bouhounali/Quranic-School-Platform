@@ -26,7 +26,7 @@ import { warjlanSadrata } from './lessons/history-ibadi/g3-s1-l4-warjlan-sadrata
 import { nafusaJerba } from './lessons/history-ibadi/g3-s1-l5-nafusa-jerba'
 import { nizamHalqa } from './lessons/history-ibadi/g3-s1-l6-nizam-halqa'
 import { historyIbadiLessons } from './lessons/history-ibadi'
-import { REVISION_EXTRAS, REVISION_GRADES, REVISION_SKIP } from './revision'
+import { REVISION_EASY, REVISION_EXTRAS, REVISION_GRADES, REVISION_SKIP } from './revision'
 import type { Grade, Lesson, Module, QuizQuestion, Semester } from './types'
 
 // The only entry point components use to read content.
@@ -104,6 +104,11 @@ export function getRevisionLessons(gradeId: string): Lesson[] {
 
 export function getRevisionExtras(lessonId: string): QuizQuestion[] {
   return REVISION_EXTRAS[lessonId] ?? []
+}
+
+/** The simple questions a lesson opens with in the train, if it has some. */
+export function getRevisionEasy(lessonId: string): QuizQuestion[] {
+  return REVISION_EASY[lessonId] ?? []
 }
 
 export function isSkippedInRevision(lessonId: string, questionId: string): boolean {

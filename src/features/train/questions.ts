@@ -1,11 +1,11 @@
-import { getRevisionExtras, getRevisionLessons, isSkippedInRevision, type Lesson, type QuizQuestion } from '@/data'
+import { getRevisionEasy, getRevisionExtras, getRevisionLessons, isSkippedInRevision, type Lesson, type QuizQuestion } from '@/data'
 import type { Locale, LocalizedText } from '@/i18n'
 import { shuffle } from '@/lib/utils'
 import type { Tier, TrainQuestion, TrainValue } from './types'
 
 // Turns the published lessons of a grade into the questions of a run. Nothing is listed by hand: a lesson
 // joins the train as soon as it is published.
-//   tier 1 (easy)    true or false: blitz statements, quiz true/false
+//   tier 1 (easy)    the lesson's simple questions (data/revision.ts) if it has some; otherwise true or false: blitz statements, quiz true/false
 //   tier 2 (medium)  three answers: quiz multiple choice, journey stops
 //   tier 3 (hard)    which one goes with X, which came first: matching, ordering, placement
 
@@ -91,6 +91,10 @@ function draftsOf(lesson: Lesson): Draft[] {
     }
   }
   // placement cards lean on their activity's setting: only used when a lesson has no better hard question
+  const easy = getRevisionEasy(lesson.id).flatMap(fromQuiz).map((d): Draft => ({ ...d, tier: 1 }))
+  // a lesson with simple questions opens with them: its true/false ones come in the next round
+  if (easy.length) for (const d of drafts) if (d.tier === 1) d.tier = 2
+  drafts.unshift(...easy)
   const usable = drafts.filter((d) => isReadable(d) && !isSkippedInRevision(lesson.id, d.id))
   return usable.some((d) => d.tier === 3) ? usable : [...usable, ...placement.filter(isReadable)]
 }
@@ -132,6 +136,18 @@ function resolve(lesson: Lesson, d: Draft, locale: Locale): TrainQuestion {
     explanation: d.explanation[locale],
     read: Math.min(16, Math.max(6.5, 3.5 + chars / 15)),
   }
+}
+
+/** The same question with its answers on other lanes: the second time, knowing the lane is not enough. */
+export function relane(q: TrainQuestion): TrainQuestion {
+  const closed = q.values.find((v) => v.empty)
+  let values: TrainValue[]
+  if (closed) {
+    // true and false keep their reading order
+    values = q.values.filter((v) => !v.empty)
+    values.splice(Math.floor(Math.random() * 3), 0, closed)
+  } else values = shuffle(q.values)
+  return { ...q, values, good: values.findIndex((v) => v.ok) }
 }
 
 /** Every question the train can ask for a grade (tests and counts). */

@@ -18,8 +18,8 @@ const MIN_EXPLANATION = 12
 const MAX_EXPLANATION = 180
 export const shortExplanation = (text: string) => (text.length >= MIN_EXPLANATION && text.length <= MAX_EXPLANATION ? text : '')
 
-/** Seconds the run waits on a missed question: the question again, its answer and why, at a young reader's pace. */
-export function studyTime({ q }: Answer) {
-  const chars = q.question.length + q.values[q.good].text.length + shortExplanation(q.explanation).length
-  return Math.min(20, Math.max(7, 4 + chars / 11))
-}
+/** A true/false question always stops the run, right or wrong, so its explanation is read; any other only when missed. */
+export const stopsRun = ({ q, ok }: Answer) => !ok || q.form === 'judge'
+
+/** Seconds before the player can go on: long after a mistake, so the answer is read and not just clicked away. */
+export const studySeconds = ({ ok }: Answer) => (ok ? 4 : 10)

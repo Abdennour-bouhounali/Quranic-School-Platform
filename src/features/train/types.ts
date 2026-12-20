@@ -70,4 +70,5 @@ export type RunEvent =
 
 export type Answer = { q: TrainQuestion; lane: number | null; ok: boolean }
 
-export type RunResult = { answers: Answer[]; right: number; total: number; coins: number; points: number; distance: number; finished: boolean }
+// `answers`: the last time round; `missed`: every question missed since the start, also before he began again
+export type RunResult = { answers: Answer[]; missed: Answer[]; right: number; total: number; coins: number; points: number; distance: number; finished: boolean }

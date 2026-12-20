@@ -1,6 +1,6 @@
 import { createRng } from './rng'
 import {
-  AHEAD, BARRIER, BODY, COMBO_WINDOW, GATES, GATE_COINS, GRACE, GUARD, LANES, LANE_W, MULT_MAX, POWER, TRAIN, laneX, speedAt,
+  AHEAD, BARRIER, BODY, COMBO_WINDOW, GATES, GATE_COINS, GRACE, GUARD, LANES, LIVES, LANE_W, MULT_MAX, POWER, TRAIN, laneX, speedAt,
 } from './constants'
 import { WAKE, add, clearObstacles, createTrack, cullTrack, extendTrack, type Track } from './track'
 import type { Answer, CrashCause, Entity, PowerType, RunEvent, RunResult, TrainQuestion } from './types'
@@ -16,7 +16,7 @@ const signAhead = (gate: Entity) => Math.max(GATES.clearMin - 10, speedAt(gate.z
 export type Run = ReturnType<typeof createRun>
 
 /** `questions` are asked in the order given; `autopilot` runs alone, without falls (the background of the menu). */
-export function createRun(seed: number, questions: TrainQuestion[], { autopilot = false, bot = false } = {}) {
+export function createRun(seed: number, questions: TrainQuestion[], { autopilot = false, bot = false, falls = 0 } = {}) {
   const game = {
     autopilot,
     // the autopilot drives but can fall (tests)
@@ -39,6 +39,8 @@ export function createRun(seed: number, questions: TrainQuestion[], { autopilot 
     status: 'run' as 'run' | 'down' | 'crashed' | 'arriving' | 'over',
     cause: 'train' as CrashCause,
     downT: 0,
+    // falls since the start; a new beginning after a mistake keeps them (nothing gives a heart back)
+    falls,
     stumbleT: 0,
     // `alert`: a bump, it fades; `held`: missed gates, only a right answer takes them back
     guard: { gap: GUARD.start, x: 0, y: 0, near: true, alert: false, alertT: 0, held: 0, fleeT: 0, cause: null as string | null },
@@ -143,9 +145,12 @@ export function roll(game: Run): RunEvent[] {
   return [{ type: 'roll' }]
 }
 
-/** Start again after a fall, as often as needed: the lanes ahead are cleared, a moment without hits. */
+/** No hearts left: the game is over, it can only begin again. */
+export const outOfLives = (game: Run) => game.falls >= LIVES
+
+/** Go on after a fall, while there are hearts: the lanes ahead are cleared, a moment without hits. */
 export function revive(game: Run) {
-  if (game.status !== 'crashed') return false
+  if (game.status !== 'crashed' || outOfLives(game)) return false
   clearObstacles(game.track, game.z - 6, game.z + 60)
   game.status = 'run'
   game.downT = 0
@@ -193,6 +198,7 @@ export function groundAt(game: Run) {
 function crash(game: Run, cause: CrashCause, events: RunEvent[]) {
   if (game.autopilot) return
   game.status = 'down'
+  game.falls += 1
   game.downT = 0
   game.cause = cause
   game.rolling = 0
@@ -232,7 +238,8 @@ function guardStep(game: Run, dir: number, cause: 'stumble' | 'wrong' | 'ignored
   }
   // the last step, or a second stumble while he is still on his heels
   const again = cause === 'stumble' && g.alert
-  if ((again || guardSteps(game) + 1 >= GUARD.caught) && game.grace <= 0) {
+  // (a missed gate never catches him: the board begins the run again)
+  if (cause === 'stumble' && (again || guardSteps(game) + 1 >= GUARD.caught) && game.grace <= 0) {
     crash(game, 'caught', events)
     return true
   }
@@ -629,6 +636,7 @@ export function step(game: Run, dt: number): RunEvent[] {
 export function resultOf(game: Run): RunResult {
   return {
     answers: game.answers,
+    missed: game.answers.filter((a) => !a.ok),
     right: game.answers.filter((a) => a.ok).length,
     total: game.total,
     coins: game.coins,

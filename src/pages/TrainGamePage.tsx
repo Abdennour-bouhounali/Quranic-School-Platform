@@ -5,6 +5,7 @@ import { useI18n } from '@/i18n'
 import { createAudio } from '@/features/train/audio'
 import { formatScore } from '@/features/train/format'
 import { buildRun } from '@/features/train/questions'
+import { FullscreenButton, enterFullscreen, leaveFullscreen } from '@/features/train/FullscreenButton'
 import { lessonsToReview } from '@/features/train/review'
 import { ScoreCardButton } from '@/features/train/ScoreCardButton'
 import { LevelBadge, ScoreLines, TrainAttract, TrainBoard } from '@/features/train/TrainBoard'
@@ -24,6 +25,7 @@ export default function TrainGamePage({ onExit, onOpenLesson }: Props) {
   const [audio] = useState(createAudio)
   const runs = useRef(0)
   useEffect(() => () => audio.dispose(), [audio])
+  useEffect(() => leaveFullscreen, [])
 
   const play = (grade: Grade, player: string) => {
     audio.unlock()
@@ -35,7 +37,15 @@ export default function TrainGamePage({ onExit, onOpenLesson }: Props) {
 
   switch (stage.name) {
     case 'menu':
-      return <Menu onExit={onExit} onPlay={play} />
+      return (
+        <Menu
+          onExit={onExit}
+          onPlay={(grade, player) => {
+            enterFullscreen()
+            play(grade, player)
+          }}
+        />
+      )
     case 'play': {
       const { grade, player } = stage
       return (
@@ -91,7 +101,11 @@ function Menu({ onExit, onPlay }: { onExit: () => void; onPlay: (grade: Grade, p
           <button type="button" onClick={onExit} className="btn-secondary">
             <Back className="h-4 w-4" aria-hidden /> {t('train.home')}
           </button>
-          <LanguageSwitcher />
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher />
+            {/* a phone's header has no room for it; the run opens in full screen anyway */}
+            <FullscreenButton className="max-sm:hidden" />
+          </div>
         </header>
 
         <main className="my-auto space-y-5 rounded-[2rem] border border-cream-deep/70 bg-cream-soft/95 p-5 shadow-card sm:p-8">
@@ -203,7 +217,7 @@ type ResultProps = {
 
 function Result({ grade, player, result, best, onAgain, onMenu, onExit, onOpenLesson }: ResultProps) {
   const { t, tx } = useI18n()
-  const missed = result.answers.filter((a) => !a.ok)
+  const missed = result.missed
   const topRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => topRef.current?.focus(), [])
 
@@ -225,7 +239,7 @@ function Result({ grade, player, result, best, onAgain, onMenu, onExit, onOpenLe
             <button type="button" className="btn-primary" onClick={onAgain}>
               <RotateCcw className="h-5 w-5" aria-hidden /> {t('train.again')}
             </button>
-            <ScoreCardButton player={player} grade={tx(grade.title)} best={best} lessons={lessonsToReview(result.answers)} />
+            <ScoreCardButton player={player} grade={tx(grade.title)} best={best} lessons={lessonsToReview(missed)} />
           </div>
           <div className="flex flex-wrap justify-center gap-2">
             <button type="button" className="btn-ghost" onClick={onMenu}>

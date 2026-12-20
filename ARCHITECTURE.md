@@ -94,11 +94,13 @@ Components read content only through `src/data/index.ts`. To move to a backend, 
 
 A three-lane runner, ported from "Les rails de Zéro" (smarter-academy-fr) and recoloured to this platform's palette.
 
-- `questions.ts` builds a run from the published lessons of a grade: one question per lesson, lesson 1 → latest, three times (true/false, then multiple choice, then matching/ordering). A newly published lesson joins by itself.
+- `questions.ts` builds a run from the published lessons of a grade: one question per lesson, lesson 1 → latest, three times (true/false, then multiple choice, then matching/ordering). A lesson with entries in `REVISION_EASY` (`data/revision.ts`; all of grade 3) opens with one of those simple questions instead, and its true/false ones join the second round. A newly published lesson joins by itself.
 - `src/data/revision.ts` holds `REVISION_GRADES` (grades the game is open for; the others show "coming soon"), the extra questions and the skipped ones.
 - `sim.ts` + `track.ts` are the rules (no DOM), `render.ts` draws the canvas, `TrainBoard.tsx` is the interface over it.
 - `store.ts` keeps the player's name, highest score and questions already asked in localStorage, per grade and name. Nothing is sent.
-- A missed question stops the run (`studyTime` in `review.ts`) so the right answer can be read; the player can go on sooner.
+- Three hearts (`LIVES`) per game, one lost per fall, never earned back. Without hearts the game is over and begins again from zero (first question, score 0, three hearts); the best score is kept. The run opens in full screen where the browser allows it (`FullscreenButton.tsx`).
+- A missed question shows its answer for at least 10 s, then the run starts again from the first question with the same questions (lanes reshuffled, score 0, best kept). A true/false question also stops the run when right. See `stopsRun` and `studySeconds` in `review.ts`.
+- `runner.ts` draws the runner (white cap, checked shirt, pleated saroual).
 - `scoreCard.ts` draws the downloadable PNG: level, name, highest score, and the lessons to review with their address and a QR code.
 
 ## Localization

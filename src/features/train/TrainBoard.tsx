@@ -1,15 +1,17 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BellRing, BookOpenText, Check, Flag, Lightbulb, Pause, Play, User, Volume2, VolumeX } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BellRing, BookOpenText, Check, Flag, Heart, Lightbulb, Pause, Play, RotateCcw, User, Volume2, VolumeX } from 'lucide-react'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import type { TrainAudio } from './audio'
-import { POWER } from './constants'
+import { LIVES, POWER } from './constants'
 import { formatScore } from './format'
+import { FullscreenButton, isFullscreen } from './FullscreenButton'
 import { LANE_COLORS, createRenderer } from './render'
-import { lessonHash, lessonsToReview, shortExplanation, studyTime } from './review'
+import { lessonHash, lessonsToReview, shortExplanation, stopsRun, studySeconds } from './review'
+import { relane } from './questions'
 import { ScoreCardButton } from './ScoreCardButton'
-import { createRun, jump, multiplier, nextGate, resultOf, revive, roll, steer, step, type Run } from './sim'
+import { createRun, jump, multiplier, nextGate, outOfLives, resultOf, revive, roll, steer, step, type Run } from './sim'
 import { keepScore } from './store'
 import type { Answer, PowerType, RunEvent, RunResult, TrainQuestion } from './types'
 
@@ -20,7 +22,6 @@ const KEYS: Record<string, Move> = {
   ArrowLeft: 'left', q: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', z: 'up', w: 'up', ' ': 'up', ArrowDown: 'down', s: 'down',
 }
 const SWIPE = 36 // px
-const STUDY_MIN = 1200 // ms before the study panel can be closed: a key meant for the run must not skip it
 const TIER_KEY = { 1: 'train.tier1', 2: 'train.tier2', 3: 'train.tier3' } as const
 
 type Renderer = ReturnType<typeof createRenderer>
@@ -93,7 +94,9 @@ type BoardProps = {
 export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOver }: BoardProps) {
   const { t } = useI18n()
   const reduced = useReducedMotion() ?? false
-  const [game] = useState(() => createRun(Math.floor(Math.random() * 1e9), questions))
+  const [game, setGame] = useState(() => createRun(Math.floor(Math.random() * 1e9), questions))
+  // the questions missed since the start, also before he began again
+  const missed = useRef(new Map<string, Answer>())
   const [, render] = useReducer((x: number) => x + 1, 0)
   const [paused, setPaused] = useState(false)
   const [muted, setMuted] = useState(audio.muted)
@@ -107,10 +110,11 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
   const rendererRef = useRef<Renderer | null>(null)
   const pausedRef = useRef(paused)
   pausedRef.current = paused
-  // a missed question stops the run until its answer has been read
-  const studying = Boolean(verdict && !verdict.ok)
+  // the run waits until the answer has been read
+  const studying = Boolean(verdict && stopsRun(verdict))
   const studyRef = useRef(false)
 
+  const finish = () => onOver({ ...resultOf(game), missed: [...missed.current.values()] })
   const say = (text: string) => setCall({ id: performance.now(), text })
 
   const react = (events: RunEvent[]) => {
@@ -130,10 +134,16 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
         case 'power':
           say(t(`train.${e.power}`))
           break
-        case 'gate':
-          studyRef.current = !e.ok
-          setVerdict(game.answers[game.answers.length - 1])
+        case 'gate': {
+          const answer = game.answers[game.answers.length - 1]
+          studyRef.current = stopsRun(answer)
+          setVerdict(answer)
+          if (!answer.ok) {
+            missed.current.set(answer.q.id, answer)
+            keepScore(gradeId, player, game.points)
+          }
           break
+        }
         case 'crashed':
           setBest(keepScore(gradeId, player, game.points))
           break
@@ -141,7 +151,7 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
           say(t('train.arrived'))
           break
         case 'over':
-          onOver(resultOf(game))
+          finish()
           break
       }
     }
@@ -157,9 +167,15 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
     setBest(keepScore(gradeId, player, game.points))
     setPaused(true)
   }
+  /** Back to the first question, with the same questions and the score at 0. */
+  const beginAgain = (falls: number) => setGame(createRun(Math.floor(Math.random() * 1e9), questions.map(relane), { falls }))
   const endStudy = () => {
+    // a second press while the panel leaves
+    if (!studyRef.current) return
     studyRef.current = false
     setVerdict(null)
+    // a mistake: begin again, with the hearts that are left
+    if (verdict && !verdict.ok) return beginAgain(game.falls)
     // a moment to find the lanes again
     if (game.status === 'run') game.grace = Math.max(game.grace, 1.5)
   }
@@ -182,19 +198,24 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
     const onHide = () => {
       if (document.hidden) live.current.pause()
     }
+    // Escape leaves the full screen without reaching the page: the run must not go on alone
+    const onFullscreen = () => {
+      if (!isFullscreen()) live.current.pause()
+    }
     window.addEventListener('keydown', onKey)
+    document.addEventListener('fullscreenchange', onFullscreen)
     document.addEventListener('visibilitychange', onHide)
     return () => {
       window.removeEventListener('keydown', onKey)
+      document.removeEventListener('fullscreenchange', onFullscreen)
       document.removeEventListener('visibilitychange', onHide)
     }
   }, [game])
 
   useEffect(() => {
-    if (!verdict || paused) return
-    const id = setTimeout(endStudy, verdict.ok ? 2000 : studyTime(verdict) * 1000)
+    if (!verdict || paused || stopsRun(verdict)) return
+    const id = setTimeout(() => setVerdict(null), 2000)
     return () => clearTimeout(id)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- endStudy only touches refs and the run
   }, [verdict, paused])
   useEffect(() => {
     if (!call) return
@@ -229,8 +250,9 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
 
   const sign = verdict?.q ?? nextGate(game)?.q ?? null
   const mult = multiplier(game)
+  const hearts = Math.max(0, LIVES - game.falls)
   const sheet = paused || game.status === 'crashed'
-  const review = sheet ? lessonsToReview(game.answers) : []
+  const review = sheet ? lessonsToReview([...missed.current.values()]) : []
   const asked = Math.min(game.total, game.answers.length + (verdict ? 0 : 1))
 
   return (
@@ -303,6 +325,14 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
             <span className="h-3 w-3 rounded-full border-2 border-gold bg-gold-soft" aria-hidden />
             <b ref={coinsRef} className="num tabular-nums" dir="ltr" /> {t('train.coins')}
           </HudChip>
+          <HudChip>
+            <span className="sr-only">
+              {t('train.lives')}: {hearts}
+            </span>
+            {Array.from({ length: LIVES }, (_, i) => (
+              <Heart key={i} className={cn('h-4 w-4', i < hearts ? 'fill-clay text-clay' : 'text-ink-muted/50')} aria-hidden />
+            ))}
+          </HudChip>
           {game.guard.near && (
             <HudChip className="border-clay/50 bg-[#FBEDE6]">
               <BellRing className="h-3.5 w-3.5 text-clay" aria-hidden /> {t('train.guard')}
@@ -321,6 +351,7 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
               </span>
             </HudChip>
           ))}
+          <FullscreenButton className="pointer-events-auto ms-auto" />
         </div>
 
         <AnimatePresence mode="wait">
@@ -368,8 +399,15 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
       )}
 
       {sheet && (
-        <Sheet title={t(paused ? 'train.paused' : game.cause === 'caught' ? 'train.caught' : 'train.fell')}>
-          {!paused && <p className="text-ink-soft">{t('train.fellText')}</p>}
+        <Sheet title={t(paused ? 'train.paused' : outOfLives(game) ? 'train.gameOver' : game.cause === 'caught' ? 'train.caught' : 'train.fell')}>
+          {!paused &&
+            (outOfLives(game) ? (
+              <p className="rounded-2xl border border-clay/40 bg-[#FBEDE6] px-3 py-2 font-semibold text-ink">{t('train.outOfLives')}</p>
+            ) : (
+              <p className="text-ink-soft">
+                {t('train.fellText')} {t('train.lives')}: <b className="num text-ink">{hearts}</b>
+              </p>
+            ))}
           <LevelBadge>{gradeTitle}</LevelBadge>
           <ScoreLines player={player} points={game.points} best={best} />
           <button
@@ -379,10 +417,11 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
             onClick={() => {
               audio.unlock()
               if (paused) setPaused(false)
+              else if (outOfLives(game)) beginAgain(0)
               else if (revive(game)) render()
             }}
           >
-            <Play className="h-5 w-5" aria-hidden /> {t('train.resume')}
+            <Play className="h-5 w-5" aria-hidden /> {t(!paused && outOfLives(game) ? 'train.restartFromZero' : 'train.resume')}
           </button>
           {!paused && review.length > 0 && (
             <section className="rounded-2xl border border-gold-soft bg-white p-3 text-start">
@@ -408,7 +447,7 @@ export function TrainBoard({ questions, player, gradeId, gradeTitle, audio, onOv
             </section>
           )}
           {!paused && <ScoreCardButton player={player} grade={gradeTitle} best={best} lessons={review} className="w-full justify-center" />}
-          <button type="button" className="btn-ghost w-full justify-center" onClick={() => onOver(resultOf(game))}>
+          <button type="button" className="btn-ghost w-full justify-center" onClick={finish}>
             <Flag className="h-5 w-5" aria-hidden /> {t('train.end')}
           </button>
         </Sheet>
@@ -468,46 +507,57 @@ function QuestionSign({ q, verdict, onContinue }: { q: TrainQuestion; verdict: A
           )
         })}
       </div>
-      {verdict?.ok && (
+      {verdict?.ok && !stopsRun(verdict) && (
         <p role="status" className="mt-2 flex items-center justify-center gap-1.5 text-sm font-bold text-emerald-deep sm:text-base">
           <Check className="h-4 w-4 shrink-0" strokeWidth={3} aria-hidden /> {t('train.wellDone')}
         </p>
       )}
-      {verdict && !verdict.ok && <Study answer={verdict} onContinue={onContinue} />}
+      {verdict && stopsRun(verdict) && <Study answer={verdict} onContinue={onContinue} />}
     </div>
   )
 }
 
-/** A missed question: its answer, large, and the time to read it. The run waits behind. */
+/** The answer, large, and the time to read it. The run waits behind; the button opens after `studySeconds`. */
 function Study({ answer, onContinue }: { answer: Answer; onContinue: () => void }) {
   const { t } = useI18n()
-  const [since] = useState(() => performance.now())
+  const [left, setLeft] = useState(() => studySeconds(answer))
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const ready = left <= 0
+  useEffect(() => {
+    const end = performance.now() + studySeconds(answer) * 1000
+    const id = setInterval(() => {
+      const s = Math.max(0, Math.ceil((end - performance.now()) / 1000))
+      setLeft(s)
+      if (!s) clearInterval(id)
+    }, 100)
+    return () => clearInterval(id)
+  }, [answer])
+  useEffect(() => {
+    if (ready) buttonRef.current?.focus()
+  }, [ready])
   const { q } = answer
   const why = shortExplanation(q.explanation)
   return (
     <div className="mt-3 space-y-3">
       <div role="status" className="rounded-2xl bg-emerald-pale p-3 sm:p-4">
         <p className="flex items-center justify-center gap-1.5 text-sm font-semibold text-emerald-deep sm:text-base">
-          <Lightbulb className="h-5 w-5 shrink-0 text-gold" aria-hidden /> {t('train.answerWas')}
+          {answer.ok ? <Check className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden /> : <Lightbulb className="h-5 w-5 shrink-0 text-gold" aria-hidden />}
+          {answer.ok && t('train.wellDone')} {t('train.answerWas')}
         </p>
         <p className="mt-1 text-xl font-bold leading-snug text-ink sm:text-3xl">{q.values[q.good].text}</p>
         {why && <p className="mt-2 text-[15px] leading-relaxed text-ink-soft sm:text-lg">{why}</p>}
       </div>
+      {!answer.ok && <p className="text-sm font-semibold text-ink sm:text-base">{t('train.startAgainText')}</p>}
       <button
+        ref={buttonRef}
         type="button"
-        autoFocus
-        className="btn-primary pointer-events-auto relative w-full justify-center overflow-hidden"
-        onClick={() => performance.now() - since > STUDY_MIN && onContinue()}
+        disabled={!ready}
+        className="btn-primary pointer-events-auto w-full justify-center disabled:opacity-60"
+        onClick={onContinue}
       >
-        <Play className="h-5 w-5" aria-hidden /> {t('train.gotIt')}
-        {/* the time left before the run goes on by itself */}
-        <motion.span
-          className="absolute inset-x-0 bottom-0 h-1.5 origin-center bg-gold-soft"
-          initial={{ scaleX: 1 }}
-          animate={{ scaleX: 0 }}
-          transition={{ duration: studyTime(answer), ease: 'linear' }}
-          aria-hidden
-        />
+        {answer.ok ? <Play className="h-5 w-5" aria-hidden /> : <RotateCcw className="h-5 w-5" aria-hidden />}
+        {t(answer.ok ? 'train.gotIt' : 'train.startAgain')}
+        {!ready && <span className="num" dir="ltr">({left})</span>}
       </button>
     </div>
   )

@@ -399,6 +399,251 @@ export const REVISION_EXTRAS: Record<string, QuizQuestion[]> = {
   ],
 }
 
+// Simple questions to begin with, by lesson id. A lesson that has some opens with them (the easy round), and its
+// true/false statements, which are longer, move to the medium round.
+export const REVISION_EASY: Record<string, QuizQuestion[]> = {
+  'history-ibadi-g3-s1-l1': [
+    {
+      id: 'e-capital',
+      type: 'mcq',
+      question: { ar: 'ما هي عاصمة الدولة الرستمية؟', fr: 'Quelle est la capitale de l’État rustamide ?', en: 'What is the capital of the Rustamid state?' },
+      options: [
+        { id: 'a', label: { ar: 'تاهرت', fr: 'Tāhert', en: 'Tāhert' } },
+        { id: 'b', label: { ar: 'المهدية', fr: 'Mahdia', en: 'Mahdia' } },
+        { id: 'c', label: { ar: 'سدراتة', fr: 'Sedrata', en: 'Sedrata' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'تاهرت عاصمة الدولة الرستمية، ومنها تنطلق القوافل.', fr: 'Tāhert est la capitale de l’État rustamide ; les caravanes en partaient.', en: 'Tāhert is the capital of the Rustamid state; caravans set out from it.' },
+    },
+    {
+      id: 'e-founder',
+      type: 'mcq',
+      question: { ar: 'من هو مؤسّس الدولة الرستمية؟', fr: 'Qui a fondé l’État rustamide ?', en: 'Who founded the Rustamid state?' },
+      options: [
+        { id: 'a', label: { ar: 'عبد الرحمن بن رستم', fr: '‘Abd al-Raḥmān ibn Rustam', en: '‘Abd al-Raḥmān ibn Rustam' } },
+        { id: 'b', label: { ar: 'جابر بن زيد', fr: 'Jābir ibn Zayd', en: 'Jābir ibn Zayd' } },
+        { id: 'c', label: { ar: 'أبو يزيد مخلد', fr: 'Abū Yazīd Makhlad', en: 'Abū Yazīd Makhlad' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'أسّسها عبد الرحمن بن رستم، وهي تحمل اسم أبيه رستم.', fr: '‘Abd al-Raḥmān ibn Rustam la fonda ; elle porte le nom de son père, Rustam.', en: '‘Abd al-Raḥmān ibn Rustam founded it; it bears the name of his father, Rustam.' },
+    },
+    {
+      id: 'e-gold',
+      type: 'mcq',
+      question: { ar: 'من أين كان الرستميون يجلبون الذهب؟', fr: 'D’où les Rustamides faisaient-ils venir l’or ?', en: 'Where did the Rustamids bring gold from?' },
+      options: [
+        { id: 'a', label: { ar: 'الصحراء', fr: 'Le Sahara', en: 'The Sahara' } },
+        { id: 'b', label: { ar: 'الأندلس', fr: 'L’Andalousie', en: 'Andalusia' } },
+        { id: 'c', label: { ar: 'الحجاز', fr: 'Le Hedjaz', en: 'The Hejaz' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'كان الذهب والعطور يُجلبان من الصحراء.', fr: 'L’or et les parfums venaient du Sahara.', en: 'Gold and perfumes came from the Sahara.' },
+    },
+    {
+      id: 'e-paper',
+      type: 'mcq',
+      question: { ar: 'من أين أحضر الرستميون الورق؟', fr: 'D’où les Rustamides faisaient-ils venir le papier ?', en: 'Where did the Rustamids bring paper from?' },
+      options: [
+        { id: 'a', label: { ar: 'الأندلس', fr: 'L’Andalousie', en: 'Andalusia' } },
+        { id: 'b', label: { ar: 'الصحراء', fr: 'Le Sahara', en: 'The Sahara' } },
+        { id: 'c', label: { ar: 'مصر', fr: 'L’Égypte', en: 'Egypt' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'أحضروا الورق والكتان من الأندلس.', fr: 'Le papier et le lin venaient d’Andalousie.', en: 'Paper and linen came from Andalusia.' },
+    },
+  ],
+  'history-ibadi-g3-s1-l2': [
+    {
+      id: 'e-who',
+      type: 'mcq',
+      question: { ar: 'من أسقط الدولة الرستمية؟', fr: 'Qui fit tomber l’État rustamide ?', en: 'Who brought down the Rustamid state?' },
+      options: [
+        { id: 'a', label: { ar: 'العبيديون', fr: 'Les Ubaydides', en: 'The Ubaydids' } },
+        { id: 'b', label: { ar: 'الزيريون', fr: 'Les Zirides', en: 'The Zirids' } },
+        { id: 'c', label: { ar: 'الأمويون', fr: 'Les Omeyyades', en: 'The Umayyads' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'دخل العبيديون (الفاطميون) تاهرت دون مقاومة.', fr: 'Les Ubaydides (Fatimides) entrèrent à Tāhert sans résistance.', en: 'The Ubaydids (Fatimids) entered Tāhert without resistance.' },
+    },
+    {
+      id: 'e-years',
+      type: 'mcq',
+      question: { ar: 'كم سنةً دامت الدولة الرستمية تقريبًا؟', fr: 'Combien d’années dura environ l’État rustamide ?', en: 'About how many years did the Rustamid state last?' },
+      options: [
+        { id: 'a', label: { ar: '136 سنة', fr: '136 ans', en: '136 years' } },
+        { id: 'b', label: { ar: '40 سنة', fr: '40 ans', en: '40 years' } },
+        { id: 'c', label: { ar: '300 سنة', fr: '300 ans', en: '300 years' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'سقطت بعد حوالي 136 سنة من قيامها.', fr: 'Il tomba après environ 136 ans.', en: 'It fell after about 136 years.' },
+    },
+    {
+      id: 'e-flee',
+      type: 'mcq',
+      question: { ar: 'إلى أين فرّ الناجون من الأسرة الرستمية؟', fr: 'Où se réfugièrent les survivants de la famille rustamide ?', en: 'Where did the survivors of the Rustamid family flee?' },
+      options: [
+        { id: 'a', label: { ar: 'وارجلان', fr: 'Ouargla', en: 'Ouargla' } },
+        { id: 'b', label: { ar: 'الأندلس', fr: 'L’Andalousie', en: 'Andalusia' } },
+        { id: 'c', label: { ar: 'المهدية', fr: 'Mahdia', en: 'Mahdia' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'فرّوا إلى وارجلان وتخفّوا فيها.', fr: 'Ils fuirent à Ouargla et s’y cachèrent.', en: 'They fled to Ouargla and hid there.' },
+    },
+  ],
+  'history-ibadi-g3-s1-l3': [
+    {
+      id: 'e-donkey',
+      type: 'mcq',
+      question: { ar: 'ماذا كان أبو يزيد يركب حين انطلقت ثورته؟', fr: 'Que montait Abū Yazīd au départ de sa révolte ?', en: 'What was Abū Yazīd riding when his revolt began?' },
+      options: [
+        { id: 'a', label: { ar: 'حمارًا', fr: 'Un âne', en: 'A donkey' } },
+        { id: 'b', label: { ar: 'جملًا', fr: 'Un chameau', en: 'A camel' } },
+        { id: 'c', label: { ar: 'حصانًا', fr: 'Un cheval', en: 'A horse' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'انطلق من توزر على حماره سنة 331 هـ.', fr: 'Il partit de Tozeur sur son âne en 331 H.', en: 'He set out from Tozeur on his donkey in 331 AH.' },
+    },
+    {
+      id: 'e-mahdia',
+      type: 'mcq',
+      question: { ar: 'ما هي عاصمة العبيديين في بلاد المغرب؟', fr: 'Quelle était la capitale des Ubaydides au Maghreb ?', en: 'What was the Ubaydids’ capital in the Maghreb?' },
+      options: [
+        { id: 'a', label: { ar: 'المهدية', fr: 'Mahdia', en: 'Mahdia' } },
+        { id: 'b', label: { ar: 'تاهرت', fr: 'Tāhert', en: 'Tāhert' } },
+        { id: 'c', label: { ar: 'وارجلان', fr: 'Ouargla', en: 'Ouargla' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'المهدية، وهي في تونس اليوم.', fr: 'Mahdia, dans la Tunisie d’aujourd’hui.', en: 'Mahdia, in today’s Tunisia.' },
+    },
+    {
+      id: 'e-egypt',
+      type: 'mcq',
+      question: { ar: 'إلى أين رحل العبيديون سنة 361 هـ؟', fr: 'Où partirent les Ubaydides en 361 H ?', en: 'Where did the Ubaydids move in 361 AH?' },
+      options: [
+        { id: 'a', label: { ar: 'مصر', fr: 'L’Égypte', en: 'Egypt' } },
+        { id: 'b', label: { ar: 'الأندلس', fr: 'L’Andalousie', en: 'Andalusia' } },
+        { id: 'c', label: { ar: 'العراق', fr: 'L’Irak', en: 'Iraq' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'رحلوا إلى مصر، واستخلفوا الزيريين على المغرب.', fr: 'Ils partirent en Égypte et laissèrent le Maghreb aux Zirides.', en: 'They moved to Egypt and left the Maghreb to the Zirids.' },
+    },
+  ],
+  'history-ibadi-g3-s1-l4': [
+    {
+      id: 'e-sand',
+      type: 'mcq',
+      question: { ar: 'أيّ مدينةٍ تُعرف اليوم بأنّها «مدينةٌ تحت الرمال»؟', fr: 'Quelle ville est dite aujourd’hui « la ville sous les sables » ?', en: 'Which city is known today as “the city under the sands”?' },
+      options: [
+        { id: 'a', label: { ar: 'سدراتة', fr: 'Sedrata', en: 'Sedrata' } },
+        { id: 'b', label: { ar: 'وارجلان', fr: 'Ouargla', en: 'Ouargla' } },
+        { id: 'c', label: { ar: 'تاهرت', fr: 'Tāhert', en: 'Tāhert' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'سدراتة، وتقع آثارها جنوب وارجلان.', fr: 'Sedrata ; ses ruines se trouvent au sud de Ouargla.', en: 'Sedrata; its ruins lie south of Ouargla.' },
+    },
+    {
+      id: 'e-mali',
+      type: 'mcq',
+      question: { ar: 'أيّ مملكةٍ أسلمت على يد أهل الاستقامة؟', fr: 'Quel royaume se convertit grâce aux gens de la Rectitude ?', en: 'Which kingdom became Muslim through the people of Rectitude?' },
+      options: [
+        { id: 'a', label: { ar: 'مملكة مالي', fr: 'Le Mali', en: 'Mali' } },
+        { id: 'b', label: { ar: 'مملكة فارس', fr: 'La Perse', en: 'Persia' } },
+        { id: 'c', label: { ar: 'مملكة الروم', fr: 'Byzance', en: 'Byzantium' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'أسلم الأفراد كما أسلمت الممالك، مثل مملكة مالي.', fr: 'Des individus et des royaumes se convertirent, comme le Mali.', en: 'Individuals and kingdoms became Muslim, such as Mali.' },
+    },
+    {
+      id: 'e-caravans',
+      type: 'mcq',
+      question: { ar: 'إلى أين كانت تتّجه القوافل المارّة بوارجلان؟', fr: 'Où allaient les caravanes qui passaient par Ouargla ?', en: 'Where were the caravans passing through Ouargla heading?' },
+      options: [
+        { id: 'a', label: { ar: 'بلاد السودان', fr: 'Le Soudan occidental', en: 'Western Sudan' } },
+        { id: 'b', label: { ar: 'بلاد الشام', fr: 'Le Shām', en: 'The Levant' } },
+        { id: 'c', label: { ar: 'بلاد فارس', fr: 'La Perse', en: 'Persia' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'كانت متّجهةً نحو بلاد السودان الغربي.', fr: 'Elles allaient vers le Soudan occidental.', en: 'They were heading for Western Sudan.' },
+    },
+  ],
+  'history-ibadi-g3-s1-l5': [
+    {
+      id: 'e-libya',
+      type: 'mcq',
+      question: { ar: 'في أيّ بلدٍ يقع جبل نفوسة؟', fr: 'Dans quel pays se trouve le djebel Nafūsa ?', en: 'In which country is Mount Nafūsa?' },
+      options: [
+        { id: 'a', label: { ar: 'ليبيا', fr: 'La Libye', en: 'Libya' } },
+        { id: 'b', label: { ar: 'تونس', fr: 'La Tunisie', en: 'Tunisia' } },
+        { id: 'c', label: { ar: 'مصر', fr: 'L’Égypte', en: 'Egypt' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'جبل نفوسة سلسلة جبالٍ في شمال غرب ليبيا.', fr: 'C’est une chaîne de montagnes au nord-ouest de la Libye.', en: 'It is a mountain range in north-west Libya.' },
+    },
+    {
+      id: 'e-tunisia',
+      type: 'mcq',
+      question: { ar: 'في أيّ بلدٍ تقع جربة؟', fr: 'Dans quel pays se trouve Djerba ?', en: 'In which country is Djerba?' },
+      options: [
+        { id: 'a', label: { ar: 'تونس', fr: 'La Tunisie', en: 'Tunisia' } },
+        { id: 'b', label: { ar: 'ليبيا', fr: 'La Libye', en: 'Libya' } },
+        { id: 'c', label: { ar: 'الجزائر', fr: 'L’Algérie', en: 'Algeria' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'جربة جزيرةٌ تقع جنوب شرق تونس.', fr: 'Djerba est une île au sud-est de la Tunisie.', en: 'Djerba is an island in the south-east of Tunisia.' },
+    },
+    {
+      id: 'e-island',
+      type: 'mcq',
+      question: { ar: 'ما هي جربة؟', fr: 'Qu’est-ce que Djerba ?', en: 'What is Djerba?' },
+      options: [
+        { id: 'a', label: { ar: 'جزيرة', fr: 'Une île', en: 'An island' } },
+        { id: 'b', label: { ar: 'جبل', fr: 'Une montagne', en: 'A mountain' } },
+        { id: 'c', label: { ar: 'واحة', fr: 'Une oasis', en: 'An oasis' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'جربة جزيرة، وسُمّيت «جزيرة المساجد».', fr: 'Djerba est une île, surnommée « l’île des mosquées ».', en: 'Djerba is an island, called “the island of mosques”.' },
+    },
+  ],
+  'history-ibadi-g3-s1-l6': [
+    {
+      id: 'e-founder',
+      type: 'mcq',
+      question: { ar: 'من وضع نظام الحلقة؟', fr: 'Qui a établi le système de la ḥalqa ?', en: 'Who set up the ḥalqa system?' },
+      options: [
+        { id: 'a', label: { ar: 'أبو عبد الله محمد بن بكر', fr: 'Abū ‘Abd Allāh Muḥammad ibn Bakr', en: 'Abū ‘Abd Allāh Muḥammad ibn Bakr' } },
+        { id: 'b', label: { ar: 'أبو يزيد مخلد', fr: 'Abū Yazīd Makhlad', en: 'Abū Yazīd Makhlad' } },
+        { id: 'c', label: { ar: 'عبد الرحمن بن رستم', fr: '‘Abd al-Raḥmān ibn Rustam', en: '‘Abd al-Raḥmān ibn Rustam' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'هو الشيخ أبو عبد الله محمد بن بكر الفرسطائي.', fr: 'C’est le cheikh Abū ‘Abd Allāh Muḥammad ibn Bakr al-Fursuṭā’ī.', en: 'It was Sheikh Abū ‘Abd Allāh Muḥammad ibn Bakr al-Fursuṭā’ī.' },
+    },
+    {
+      id: 'e-system',
+      type: 'mcq',
+      question: { ar: 'أيّ نظامٍ جاء بعد نظام الإمامة؟', fr: 'Quel système vint après celui de l’imamat ?', en: 'Which system came after the imamate?' },
+      options: [
+        { id: 'a', label: { ar: 'نظام الحلقة', fr: 'La ḥalqa', en: 'The ḥalqa' } },
+        { id: 'b', label: { ar: 'نظام الولاة', fr: 'Les gouverneurs', en: 'Governors' } },
+        { id: 'c', label: { ar: 'نظام الوراثة', fr: 'L’hérédité', en: 'Hereditary rule' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'نظام الحلقة: يحفظ الدين والمجتمع بالعلم.', fr: 'La ḥalqa : elle préserve la religion et la société par le savoir.', en: 'The ḥalqa: it protects religion and society through knowledge.' },
+    },
+    {
+      id: 'e-cave',
+      type: 'mcq',
+      question: { ar: 'أين عُقدت أوّل حلقةٍ متنقّلة؟', fr: 'Où se tint la première ḥalqa itinérante ?', en: 'Where was the first travelling ḥalqa held?' },
+      options: [
+        { id: 'a', label: { ar: 'في غار', fr: 'Dans une grotte', en: 'In a cave' } },
+        { id: 'b', label: { ar: 'في قصر', fr: 'Dans un palais', en: 'In a palace' } },
+        { id: 'c', label: { ar: 'في سوق', fr: 'Dans un marché', en: 'In a market' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'في غارٍ بتين إسلي بوادي ريغ، سنة 409 هـ.', fr: 'Dans une grotte à Tīn Islī, dans l’oued Righ, en 409 H.', en: 'In a cave at Tīn Islī, in Wādī Rīgh, in 409 AH.' },
+    },
+  ],
+}
+
 // Questions left out of the train: those that only make sense next to the others of their activity ("In which
 // month?"), and matching pairs whose wording gives the answer away ("Why…?" with a single "Because…").
 export const REVISION_SKIP = new Set([
