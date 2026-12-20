@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, ArrowRight, BookOpenText, CheckCircle2, Clock, GraduationCap, Layers, Puzzle } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpenText, CheckCircle2, Clock, GraduationCap, Layers, Puzzle, TrainFront } from 'lucide-react'
 import { getGrades, getLessonsBySemester, getModules, getSemesters, type Grade, type Lesson, type Module, type Semester } from '@/data'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
@@ -8,11 +8,11 @@ import { readLessonProgress } from '@/lib/useLessonProgress'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { SmartImage } from '@/components/ui/SmartImage'
 
-type Props = { onOpenLesson: (lessonId: string) => void }
+type Props = { onOpenLesson: (lessonId: string) => void; onOpenTrain: () => void }
 
 const NON_ACTIVITY_KINDS = ['hero', 'completion']
 
-export function HomePage({ onOpenLesson }: Props) {
+export function HomePage({ onOpenLesson, onOpenTrain }: Props) {
   const { t, tx } = useI18n()
   const grades = getGrades()
   const [activeGradeId, setActiveGradeId] = useState(grades[0]?.id)
@@ -48,6 +48,8 @@ export function HomePage({ onOpenLesson }: Props) {
             </div>
           </div>
         </section>
+
+        <TrainCard onOpen={onOpenTrain} />
 
         {/* Grade tab switcher */}
         <div>
@@ -92,6 +94,34 @@ export function HomePage({ onOpenLesson }: Props) {
         </p>
       </main>
     </div>
+  )
+}
+
+// ── Revision game ─────────────────────────────────────────────────────────────
+
+function TrainCard({ onOpen }: { onOpen: () => void }) {
+  const { t, dir } = useI18n()
+  const Arrow = dir === 'rtl' ? ArrowLeft : ArrowRight
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="group grid w-full overflow-hidden rounded-[2rem] border border-cream-deep/70 bg-white text-start shadow-card md:grid-cols-[1.1fr_1fr]"
+    >
+      <span className="relative block aspect-[16/9] overflow-hidden bg-cream-deep md:order-last md:aspect-auto md:min-h-64">
+        <SmartImage src="/images/games/revision-train.jpg" alt={t('train.coverAlt')} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+      </span>
+      <span className="flex flex-col items-start justify-center gap-3 p-6 md:p-8">
+        <span className="chip">
+          <TrainFront className="h-4 w-4" aria-hidden /> {t('train.kicker')}
+        </span>
+        <span className="text-2xl font-semibold md:text-3xl">{t('train.title')}</span>
+        <span className="max-w-lg leading-relaxed text-ink-soft">{t('train.text')}</span>
+        <span className="btn-primary mt-1">
+          {t('train.play')} <Arrow className="h-4 w-4" aria-hidden />
+        </span>
+      </span>
+    </button>
   )
 }
 

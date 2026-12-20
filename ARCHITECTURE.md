@@ -8,7 +8,7 @@ Content is data, and interactions are reusable components. A lesson page only co
 ```text
 src/
   main.tsx                    # mounts <I18nProvider><App/>
-  App.tsx                     # hash routing: Home ↔ Lesson; global MotionConfig (reduced motion)
+  App.tsx                     # hash routing: Home ↔ Lesson ↔ Train game; global MotionConfig (reduced motion)
   i18n/
     types.ts                  # Locale, LocalizedText, direction per locale
     strings.ts                # interface strings (buttons, feedback, labels) in ar/fr/en
@@ -18,6 +18,7 @@ src/
     grades.ts                 # grade + module definitions
     lessons/
       prophet-birth-youth.ts  # the reference lesson (all three languages side by side)
+    revision.ts               # revision train: open grades, extra questions, skipped questions
     index.ts                  # getGrades / getModules / getLessons / getLesson (the ONLY data entry point)
   components/
     ui/                       # generic primitives: SmartImage, FeedbackMessage, LessonProgress,
@@ -25,11 +26,13 @@ src/
     activities/               # reusable interaction engine (see below)
   features/lesson/
     sections.tsx              # maps each section `kind` → activity components
+  features/train/             # the revision train game (see below)
   pages/
     HomePage.tsx              # identity, grade, module, lesson cards
     LessonPage.tsx            # step-by-step lesson shell: progress, navigation, presentation mode
+    TrainGamePage.tsx         # revision train: name + grade, run, result
   lib/
-    useHashRoute.ts           # tiny router (#/, #/lesson/<id>)
+    useHashRoute.ts           # tiny router (#/, #/lesson/<id>, #/game/train)
     useLessonProgress.ts      # localStorage progress per lesson
     usePresentationMode.ts    # fullscreen + large-type classroom mode
     utils.ts                  # cn, shuffle, safe localStorage helpers
@@ -86,6 +89,16 @@ Design choices:
 ### Replacing local data with an API
 
 Components read content only through `src/data/index.ts`. To move to a backend, make those functions fetch (e.g. return promises, wrap them with a loader or React Query) and keep the returned shapes identical to `data/types.ts`. Progress follows the same pattern: `useLessonProgress` exposes `{ progress, goTo, reset }`, and only its storage calls need to change.
+
+## The revision train (`src/features/train`)
+
+A three-lane runner, ported from "Les rails de Zéro" (smarter-academy-fr) and recoloured to this platform's palette.
+
+- `questions.ts` builds a run from the published lessons of a grade: one question per lesson, lesson 1 → latest, three times (true/false, then multiple choice, then matching/ordering). A newly published lesson joins by itself.
+- `src/data/revision.ts` holds `REVISION_GRADES` (grades the game is open for; the others show "coming soon"), the extra questions and the skipped ones.
+- `sim.ts` + `track.ts` are the rules (no DOM), `render.ts` draws the canvas, `TrainBoard.tsx` is the interface over it.
+- `store.ts` keeps the player's name, highest score and questions already asked in localStorage, per grade and name. Nothing is sent.
+- `scoreCard.ts` draws the downloadable PNG with the name and highest score.
 
 ## Localization
 

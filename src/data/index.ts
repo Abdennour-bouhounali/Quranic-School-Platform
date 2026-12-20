@@ -26,7 +26,8 @@ import { warjlanSadrata } from './lessons/history-ibadi/g3-s1-l4-warjlan-sadrata
 import { nafusaJerba } from './lessons/history-ibadi/g3-s1-l5-nafusa-jerba'
 import { nizamHalqa } from './lessons/history-ibadi/g3-s1-l6-nizam-halqa'
 import { historyIbadiLessons } from './lessons/history-ibadi'
-import type { Grade, Lesson, Module, Semester } from './types'
+import { REVISION_EXTRAS, REVISION_GRADES, REVISION_SKIP } from './revision'
+import type { Grade, Lesson, Module, QuizQuestion, Semester } from './types'
 
 // The only entry point components use to read content.
 // Swap these implementations for API calls when a backend exists.
@@ -87,6 +88,26 @@ export function getLessonsBySemester(semesterId: string): Lesson[] {
 
 export function getLesson(id: string): Lesson | undefined {
   return lessons.find((l) => l.id === id)
+}
+
+// ── Revision (the train game) ────────────────────────────────────────────────
+
+/** The published lessons of a grade, from the first to the latest; none while the train is not open for that grade. */
+export function getRevisionLessons(gradeId: string): Lesson[] {
+  if (!REVISION_GRADES.includes(gradeId)) return []
+  return getModules(gradeId)
+    .flatMap((m) => getSemesters(m.id))
+    .sort((a, b) => a.order - b.order)
+    .flatMap((s) => getLessonsBySemester(s.id))
+    .filter((l) => l.status === 'published')
+}
+
+export function getRevisionExtras(lessonId: string): QuizQuestion[] {
+  return REVISION_EXTRAS[lessonId] ?? []
+}
+
+export function isSkippedInRevision(lessonId: string, questionId: string): boolean {
+  return REVISION_SKIP.has(`${lessonId}/${questionId}`)
 }
 
 export type * from './types'

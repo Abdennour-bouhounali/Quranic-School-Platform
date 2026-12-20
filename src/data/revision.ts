@@ -1,0 +1,307 @@
+import type { QuizQuestion } from './types'
+
+// The grades the train is open for. Add a grade's id to open it; the others show "coming soon".
+export const REVISION_GRADES: readonly string[] = ['history-ibadi-g1']
+
+// Extra questions for the revision train, by lesson id. The train builds its questions from the lessons'
+// own activities; these only top up lessons that have few true/false or multiple-choice ones.
+// Every fact comes from the lesson it is listed under.
+export const REVISION_EXTRAS: Record<string, QuizQuestion[]> = {
+  'prophet-birth-youth': [
+    {
+      id: 'x-elephant',
+      type: 'truefalse',
+      answer: true,
+      question: { ar: 'وُلد محمد ﷺ في عام الفيل.', fr: 'Muhammad ﷺ est né l’Année de l’Éléphant.', en: 'Muhammad ﷺ was born in the Year of the Elephant.' },
+      explanation: { ar: 'وُلد ﷺ بمكة في 12 ربيع الأول من عام الفيل، نحو سنة 571م.', fr: 'Il ﷺ est né à la Mecque le 12 Rabī‘ al-Awwal de l’Année de l’Éléphant, vers 571.', en: 'He ﷺ was born in Makkah on 12 Rabī‘ al-Awwal in the Year of the Elephant, about 571 CE.' },
+    },
+    {
+      id: 'x-halima',
+      type: 'truefalse',
+      answer: true,
+      question: { ar: 'أرضعته ﷺ حليمة السعدية في بادية بني سعد.', fr: 'Ḥalīma as-Sa‘diyya l’allaita ﷺ dans le désert des Banū Sa‘d.', en: 'Ḥalīma as-Sa‘diyya nursed him ﷺ in the desert of Banū Sa‘d.' },
+      explanation: { ar: 'قضى سنواته الأولى عندها، حيث الهواء النقي واللغة العربية الفصيحة.', fr: 'Il passa auprès d’elle ses premières années : air pur et arabe éloquent.', en: 'He spent his first years with her, with pure air and eloquent Arabic.' },
+    },
+    {
+      id: 'x-uncle',
+      type: 'truefalse',
+      answer: false,
+      question: { ar: 'بعد وفاة جدّه كفله ﷺ عمّه أبو لهب.', fr: 'Après la mort de son grand-père, son oncle Abū Lahab prit soin de lui ﷺ.', en: 'After his grandfather died, his uncle Abū Lahab took care of him ﷺ.' },
+      explanation: { ar: 'بل كفله عمّه أبو طالب، وكان به رفيقًا عطوفًا.', fr: 'C’est son oncle Abū Ṭālib, doux et tendre avec lui.', en: 'It was his uncle Abū Ṭālib, who was gentle and kind to him.' },
+    },
+    {
+      id: 'x-stone',
+      type: 'truefalse',
+      answer: true,
+      question: { ar: 'وضع ﷺ الحجر الأسود في رداءٍ أمسكت كلّ قبيلةٍ بطرفه.', fr: 'Il ﷺ posa la Pierre Noire sur un manteau dont chaque tribu tint un bord.', en: 'He ﷺ placed the Black Stone in a cloak, with each tribe holding an edge.' },
+      explanation: { ar: 'تقاسمت القبائل شرف حمله، فوقاها بحكمته من حرب.', fr: 'Les tribus partagèrent l’honneur : sa sagesse leur évita une guerre.', en: 'The tribes shared the honour, and his wisdom spared them a war.' },
+    },
+    {
+      id: 'x-name',
+      type: 'mcq',
+      question: { ar: 'بماذا لقّبت قريشٌ محمدًا ﷺ قبل البعثة؟', fr: 'Quel surnom Quraysh donnait-elle à Muhammad ﷺ avant sa mission ?', en: 'What did Quraysh call Muhammad ﷺ before his mission?' },
+      options: [
+        { id: 'a', label: { ar: 'الصادق الأمين', fr: 'Le véridique, le digne de confiance', en: 'The truthful, the trustworthy' } },
+        { id: 'b', label: { ar: 'الملك', fr: 'Le roi', en: 'The king' } },
+        { id: 'c', label: { ar: 'الشاعر', fr: 'Le poète', en: 'The poet' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'لُقّب بالصادق الأمين لصدقه وحفظه للأمانات.', fr: 'On l’appelait ainsi pour sa sincérité et parce qu’il gardait fidèlement les dépôts.', en: 'He was called this for his truthfulness and for keeping what people entrusted to him.' },
+    },
+    {
+      id: 'x-fudul',
+      type: 'mcq',
+      question: { ar: 'على ماذا تعاهد رجال حلف الفضول؟', fr: 'À quoi s’engagèrent les hommes du pacte des Vertueux (Ḥilf al-Fuḍūl) ?', en: 'What did the men of Ḥilf al-Fuḍūl pledge to do?' },
+      options: [
+        { id: 'a', label: { ar: 'نصرة المظلوم', fr: 'Défendre l’opprimé', en: 'Defend the oppressed' } },
+        { id: 'b', label: { ar: 'التجارة مع الشام', fr: 'Commercer avec le Shām', en: 'Trade with Shām' } },
+        { id: 'c', label: { ar: 'إعادة بناء الكعبة', fr: 'Reconstruire la Kaaba', en: 'Rebuild the Kaaba' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'تعاهدوا أن يكونوا مع المظلوم على الظالم حتى يؤدّى إليه حقّه.', fr: 'Ils s’engagèrent à soutenir l’opprimé jusqu’à ce qu’il recouvre son droit.', en: 'They pledged to stand with the oppressed until their rights were restored.' },
+    },
+    {
+      id: 'x-trade',
+      type: 'mcq',
+      question: { ar: 'إلى أين خرج ﷺ بتجارة خديجة رضي الله عنها؟', fr: 'Où conduisit-il ﷺ la caravane de Khadīja (qu’Allah l’agrée) ?', en: 'Where did he ﷺ take the trade of Khadīja (may God be pleased with her)?' },
+      options: [
+        { id: 'a', label: { ar: 'الشام', fr: 'Le Shām', en: 'Shām' } },
+        { id: 'b', label: { ar: 'اليمن', fr: 'Le Yémen', en: 'Yemen' } },
+        { id: 'c', label: { ar: 'الحبشة', fr: 'L’Abyssinie', en: 'Abyssinia' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'خرج بمالها تاجرًا إلى الشام، فنمت تجارتها لأمانته.', fr: 'Il partit commercer pour elle au Shām, et son commerce prospéra grâce à son honnêteté.', en: 'He traded for her in Shām, and her business grew thanks to his honesty.' },
+    },
+  ],
+  'history-ibadi-g2-s1-l1': [
+    {
+      id: 'x-dumat',
+      type: 'mcq',
+      question: { ar: 'أين اجتمع الحكَمان؟', fr: 'Où les deux arbitres se réunirent-ils ?', en: 'Where did the two arbiters meet?' },
+      options: [
+        { id: 'a', label: { ar: 'دومة الجندل', fr: 'Dūmat al-Jandal', en: 'Dūmat al-Jandal' } },
+        { id: 'b', label: { ar: 'البصرة', fr: 'Baṣra', en: 'Baṣra' } },
+        { id: 'c', label: { ar: 'الكوفة', fr: 'Kūfa', en: 'Kūfa' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'اجتمعا في رمضان سنة 37 هـ.', fr: 'Ils se réunirent en Ramaḍān 37 H.', en: 'They met in Ramaḍān 37 AH.' },
+    },
+    {
+      id: 'x-musa',
+      type: 'mcq',
+      question: { ar: 'من مثّل الإمام عليًّا في التحكيم؟', fr: 'Qui représenta l’imam ‘Alī lors de l’arbitrage ?', en: 'Who represented Imam ‘Alī in the arbitration?' },
+      options: [
+        { id: 'a', label: { ar: 'أبو موسى الأشعريّ', fr: 'Abū Mūsā al-Ash‘arī', en: 'Abū Mūsā al-Ash‘arī' } },
+        { id: 'b', label: { ar: 'عمرو بن العاص', fr: '‘Amr ibn al-‘Āṣ', en: '‘Amr ibn al-‘Āṣ' } },
+        { id: 'c', label: { ar: 'الزبير بن العوّام', fr: 'az-Zubayr ibn al-‘Awwām', en: 'az-Zubayr ibn al-‘Awwām' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'مثّل أبو موسى عليًّا، ومثّل عمرو بن العاص معاوية.', fr: 'Abū Mūsā représentait ‘Alī, et ‘Amr ibn al-‘Āṣ représentait Mu‘āwiya.', en: 'Abū Mūsā represented ‘Alī, and ‘Amr ibn al-‘Āṣ represented Mu‘āwiya.' },
+    },
+    {
+      id: 'x-basra',
+      type: 'truefalse',
+      answer: true,
+      question: { ar: 'جرت وقعة الجمل قرب مدينة البصرة بالعراق.', fr: 'La bataille du Chameau eut lieu près de Baṣra, en Irak.', en: 'The Battle of the Camel took place near Baṣra in Iraq.' },
+      explanation: { ar: 'جرت في الخُرَيبة قرب البصرة.', fr: 'Elle eut lieu à al-Khurayba, près de Baṣra.', en: 'It took place at al-Khurayba, near Baṣra.' },
+    },
+    {
+      id: 'x-kufa',
+      type: 'truefalse',
+      answer: true,
+      question: { ar: 'اتّخذ الإمام عليٌّ الكوفةَ عاصمةً له بعد يوم الجمل.', fr: 'Après le jour du Chameau, l’imam ‘Alī fit de Kūfa sa capitale.', en: 'After the day of the Camel, Imam ‘Alī made Kūfa his capital.' },
+      explanation: { ar: 'بايعه أهل العراق، واتّخذ الكوفة عاصمةً له.', fr: 'Les gens d’Irak lui prêtèrent allégeance et il fit de Kūfa sa capitale.', en: 'The people of Iraq pledged allegiance to him and he made Kūfa his capital.' },
+    },
+    {
+      id: 'x-arbiters',
+      type: 'truefalse',
+      answer: false,
+      question: { ar: 'اجتمع الحكَمان في مكّة.', fr: 'Les deux arbitres se réunirent à la Mecque.', en: 'The two arbiters met in Makkah.' },
+      explanation: { ar: 'اجتمعا في دومة الجندل، في رمضان سنة 37 هـ.', fr: 'Ils se réunirent à Dūmat al-Jandal, en Ramaḍān 37 H.', en: 'They met at Dūmat al-Jandal, in Ramaḍān 37 AH.' },
+    },
+    {
+      id: 'x-amr',
+      type: 'truefalse',
+      answer: false,
+      question: { ar: 'مثّل عمرو بن العاص الإمامَ عليًّا في التحكيم.', fr: '‘Amr ibn al-‘Āṣ représentait l’imam ‘Alī lors de l’arbitrage.', en: '‘Amr ibn al-‘Āṣ represented Imam ‘Alī in the arbitration.' },
+      explanation: { ar: 'مثّل عمرٌو معاوية، ومثّل أبو موسى الأشعريّ عليًّا.', fr: '‘Amr représentait Mu‘āwiya ; Abū Mūsā al-Ash‘arī représentait ‘Alī.', en: '‘Amr represented Mu‘āwiya; Abū Mūsā al-Ash‘arī represented ‘Alī.' },
+    },
+  ],
+  'history-ibadi-g3-s1-l1': [
+    {
+      id: 'x-paper',
+      type: 'truefalse',
+      answer: true,
+      question: { ar: 'أحضر الرستميون الورق من الأندلس.', fr: 'Les Rustamides faisaient venir le papier d’Andalousie.', en: 'The Rustamids brought paper from al-Andalus.' },
+      explanation: { ar: 'أحضروا الورق والكتان من الأندلس.', fr: 'Ils faisaient venir papier et lin d’Andalousie.', en: 'They brought paper and linen from al-Andalus.' },
+    },
+    {
+      id: 'x-gold',
+      type: 'truefalse',
+      answer: false,
+      question: { ar: 'كان الذهب والعطور يُجلبان من الأندلس.', fr: 'L’or et les parfums venaient d’Andalousie.', en: 'Gold and perfumes were brought from al-Andalus.' },
+      explanation: { ar: 'كانا يُجلبان من الصحراء.', fr: 'Ils venaient du Sahara.', en: 'They came from the Sahara.' },
+    },
+    {
+      id: 'x-cattle',
+      type: 'truefalse',
+      answer: false,
+      question: { ar: 'كانت الأنعام قليلةً حول تاهرت فارتفعت أثمانها.', fr: 'Le bétail était rare autour de Tāhert, donc cher.', en: 'Livestock was scarce around Tāhert, so prices were high.' },
+      explanation: { ar: 'بل كثرت الأنعام حتى رخصت أثمانها.', fr: 'Au contraire, il était si abondant que les prix baissèrent.', en: 'On the contrary, it was so plentiful that prices fell.' },
+    },
+    {
+      id: 'x-ships',
+      type: 'truefalse',
+      answer: true,
+      question: { ar: 'أنشأ البحّارة على السواحل ورشاتٍ لصناعة السفن.', fr: 'Les marins installèrent sur les côtes des ateliers de construction de navires.', en: 'Sailors set up shipbuilding workshops on the coasts.' },
+      explanation: { ar: 'كانت لصناعة السفن وتصليحها، للإبحار نحو الأندلس.', fr: 'On y construisait et réparait des navires pour aller vers l’Andalousie.', en: 'Ships were built and repaired there to sail to al-Andalus.' },
+    },
+  ],
+  'history-ibadi-g1-s1-l2': [
+    {
+      id: 'x-cave',
+      type: 'mcq',
+      question: { ar: 'أين نزل الوحي على محمد ﷺ أوّل مرّة؟', fr: 'Où la Révélation descendit-elle pour la première fois sur Muhammad ﷺ ?', en: 'Where did the Revelation first come to Muhammad ﷺ?' },
+      options: [
+        { id: 'a', label: { ar: 'غار حراء', fr: 'La grotte de Ḥirā’', en: 'The cave of Ḥirā’' } },
+        { id: 'b', label: { ar: 'غار ثور', fr: 'La grotte de Thawr', en: 'The cave of Thawr' } },
+        { id: 'c', label: { ar: 'دار الأرقم', fr: 'La maison d’al-Arqam', en: 'The house of al-Arqam' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'نزل عليه الوحي في غار حراء وعمره أربعون سنة.', fr: 'La Révélation descendit dans la grotte de Ḥirā’ ; il avait quarante ans.', en: 'The Revelation came in the cave of Ḥirā’, when he was forty.' },
+    },
+    {
+      id: 'x-arqam',
+      type: 'mcq',
+      question: { ar: 'أين كان المسلمون الأوائل يجتمعون سرًّا؟', fr: 'Où les premiers musulmans se réunissaient-ils en secret ?', en: 'Where did the first Muslims meet in secret?' },
+      options: [
+        { id: 'a', label: { ar: 'دار الأرقم', fr: 'La maison d’al-Arqam', en: 'The house of al-Arqam' } },
+        { id: 'b', label: { ar: 'ساحة الكعبة', fr: 'L’esplanade de la Kaaba', en: 'The courtyard of the Kaaba' } },
+        { id: 'c', label: { ar: 'غار حراء', fr: 'La grotte de Ḥirā’', en: 'The cave of Ḥirā’' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'كانت دار الأرقم بن أبي الأرقم مكانًا للدعوة السرّية.', fr: 'La maison d’al-Arqam ibn Abī al-Arqam servait à l’appel secret.', en: 'The house of al-Arqam ibn Abī al-Arqam was used for the secret call.' },
+    },
+  ],
+  'history-ibadi-g1-s1-l4': [
+    {
+      id: 'x-bilal',
+      type: 'mcq',
+      question: { ar: 'من رفع أوّل أذانٍ في المدينة؟', fr: 'Qui lança le premier appel à la prière à Médine ?', en: 'Who gave the first call to prayer in Madinah?' },
+      options: [
+        { id: 'a', label: { ar: 'بلال بن رباح', fr: 'Bilāl ibn Rabāḥ', en: 'Bilāl ibn Rabāḥ' } },
+        { id: 'b', label: { ar: 'عمر بن الخطّاب', fr: '‘Umar ibn al-Khaṭṭāb', en: '‘Umar ibn al-Khaṭṭāb' } },
+        { id: 'c', label: { ar: 'عبد الله بن زيد', fr: '‘Abdullāh ibn Zayd', en: '‘Abdullāh ibn Zayd' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'اختاره الرسول ﷺ لينادي على الناس.', fr: 'Le Prophète ﷺ le choisit pour appeler les gens.', en: 'The Prophet ﷺ chose him to call the people.' },
+    },
+    {
+      id: 'x-qibla',
+      type: 'mcq',
+      question: { ar: 'إلى أين كان المسلمون يتوجّهون في صلاتهم قبل تغيير القبلة؟', fr: 'Vers où les musulmans priaient-ils avant le changement de qibla ?', en: 'Which way did Muslims pray before the qibla changed?' },
+      options: [
+        { id: 'a', label: { ar: 'المسجد الأقصى', fr: 'La mosquée al-Aqṣā', en: 'Al-Aqṣā Mosque' } },
+        { id: 'b', label: { ar: 'المسجد الحرام', fr: 'La Mosquée sacrée', en: 'The Sacred Mosque' } },
+        { id: 'c', label: { ar: 'مسجد القبلتين', fr: 'La mosquée des deux Qiblas', en: 'The Mosque of the Two Qiblas' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'كانت القبلة الأولى المسجد الأقصى، ثمّ تحوّلت إلى المسجد الحرام.', fr: 'La première qibla était al-Aqṣā, puis elle changea vers la Mosquée sacrée.', en: 'The first qibla was al-Aqṣā, then it changed to the Sacred Mosque.' },
+    },
+  ],
+  'history-ibadi-g2-s1-l2': [
+    {
+      id: 'x-rasibi',
+      type: 'mcq',
+      question: { ar: 'من بايعته المحكّمة إمامًا لها؟', fr: 'À qui les Muḥakkima prêtèrent-ils allégeance comme imam ?', en: 'Whom did the Muḥakkima choose as their imam?' },
+      options: [
+        { id: 'a', label: { ar: 'عبد الله بن وهب الراسبيّ', fr: '‘Abdullāh ibn Wahb ar-Rāsibī', en: '‘Abdullāh ibn Wahb ar-Rāsibī' } },
+        { id: 'b', label: { ar: 'أبو موسى الأشعريّ', fr: 'Abū Mūsā al-Ash‘arī', en: 'Abū Mūsā al-Ash‘arī' } },
+        { id: 'c', label: { ar: 'عمرو بن العاص', fr: '‘Amr ibn al-‘Āṣ', en: '‘Amr ibn al-‘Āṣ' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'بايعت المحكّمة عبد الله بن وهب الراسبيّ إمامًا لها.', fr: 'Les Muḥakkima prêtèrent allégeance à ‘Abdullāh ibn Wahb ar-Rāsibī.', en: 'The Muḥakkima pledged allegiance to ‘Abdullāh ibn Wahb ar-Rāsibī.' },
+    },
+    {
+      id: 'x-hasan',
+      type: 'mcq',
+      question: { ar: 'لمن تنازل الحسن عن الإمامة؟', fr: 'À qui al-Ḥasan céda-t-il l’imamat ?', en: 'To whom did al-Ḥasan give up the imamate?' },
+      options: [
+        { id: 'a', label: { ar: 'معاوية', fr: 'Mu‘āwiya', en: 'Mu‘āwiya' } },
+        { id: 'b', label: { ar: 'عمرو بن العاص', fr: '‘Amr ibn al-‘Āṣ', en: '‘Amr ibn al-‘Āṣ' } },
+        { id: 'c', label: { ar: 'عبد الله بن وهب', fr: '‘Abdullāh ibn Wahb', en: '‘Abdullāh ibn Wahb' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'واشترط أن تعود الإمامة إلى المسلمين بعد وفاة معاوية.', fr: 'Il posa comme condition que l’imamat revienne aux musulmans après la mort de Mu‘āwiya.', en: 'He set the condition that the imamate return to the Muslims after Mu‘āwiya’s death.' },
+    },
+  ],
+  'history-ibadi-g2-s1-l4': [
+    {
+      id: 'x-tamim',
+      type: 'mcq',
+      question: { ar: 'أيّ قبيلةٍ كانت تحمي ابن إباض من مكر الحجّاج؟', fr: 'Quelle tribu protégeait Ibn Ibāḍ des ruses d’al-Ḥajjāj ?', en: 'Which tribe protected Ibn Ibāḍ from al-Ḥajjāj’s schemes?' },
+      options: [
+        { id: 'a', label: { ar: 'بنو تميم', fr: 'Banū Tamīm', en: 'Banū Tamīm' } },
+        { id: 'b', label: { ar: 'قريش', fr: 'Quraysh', en: 'Quraysh' } },
+        { id: 'c', label: { ar: 'خزاعة', fr: 'Khuzā‘a', en: 'Khuzā‘a' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'كانت قبيلة بني تميم تحميه.', fr: 'La tribu des Banū Tamīm le protégeait.', en: 'The tribe of Banū Tamīm protected him.' },
+    },
+    {
+      id: 'x-letters',
+      type: 'mcq',
+      question: { ar: 'إلى من كان ابن إباض يكتب رسائله؟', fr: 'À qui Ibn Ibāḍ écrivait-il ses lettres ?', en: 'To whom did Ibn Ibāḍ write his letters?' },
+      options: [
+        { id: 'a', label: { ar: 'عبد الملك بن مروان', fr: '‘Abd al-Malik ibn Marwān', en: '‘Abd al-Malik ibn Marwān' } },
+        { id: 'b', label: { ar: 'نافع بن الأزرق', fr: 'Nāfi‘ ibn al-Azraq', en: 'Nāfi‘ ibn al-Azraq' } },
+        { id: 'c', label: { ar: 'عمّار بن ياسر', fr: '‘Ammār ibn Yāsir', en: '‘Ammār ibn Yāsir' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'وكان يكتبها عن مشورة الإمام جابر بن زيد.', fr: 'Il les écrivait en consultant l’imam Jābir ibn Zayd.', en: 'He wrote them in consultation with Imam Jābir ibn Zayd.' },
+    },
+  ],
+  'history-ibadi-g3-s1-l2': [
+    {
+      id: 'x-manu',
+      type: 'mcq',
+      question: { ar: 'في أيّ واقعةٍ انهزمت نفوسة أمام الجيش الأغلبيّ؟', fr: 'Dans quelle bataille Nafūsa fut-elle vaincue par l’armée aghlabide ?', en: 'In which battle was Nafūsa defeated by the Aghlabid army?' },
+      options: [
+        { id: 'a', label: { ar: 'مانو', fr: 'Mānū', en: 'Mānū' } },
+        { id: 'b', label: { ar: 'صفّين', fr: 'Ṣiffīn', en: 'Ṣiffīn' } },
+        { id: 'c', label: { ar: 'النهروان', fr: 'Nahrawān', en: 'Nahrawān' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'وقعت سنة 283 هـ، وكانت نفوسة مصدر قوّة الدولة الرستمية.', fr: 'Elle eut lieu en 283 H ; Nafūsa faisait la force de l’État rustamide.', en: 'It took place in 283 AH; Nafūsa was the source of the Rustamid state’s strength.' },
+    },
+    {
+      id: 'x-hatim',
+      type: 'mcq',
+      question: { ar: 'من قتل الإمام أبا حاتم يوسف؟', fr: 'Qui tua l’imam Abū Ḥātim Yūsuf ?', en: 'Who killed Imam Abū Ḥātim Yūsuf?' },
+      options: [
+        { id: 'a', label: { ar: 'أبناء أخيه', fr: 'Ses neveux', en: 'His nephews' } },
+        { id: 'b', label: { ar: 'جنود الأغالبة', fr: 'Les soldats aghlabides', en: 'Aghlabid soldiers' } },
+        { id: 'c', label: { ar: 'جنود العبيديين', fr: 'Les soldats ‘ubaydites', en: 'Ubaydid soldiers' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'قتله أبناء أخيه اليقظان سنة 294 هـ.', fr: 'Les fils de son frère al-Yaqẓān le tuèrent en 294 H.', en: 'The sons of his brother al-Yaqẓān killed him in 294 AH.' },
+    },
+  ],
+  'history-ibadi-g3-s1-l3': [
+    {
+      id: 'x-tozeur',
+      type: 'mcq',
+      question: { ar: 'من أين انطلقت ثورة أبي يزيد؟', fr: 'D’où partit la révolte d’Abū Yazīd ?', en: 'Where did Abū Yazīd’s revolt begin?' },
+      options: [
+        { id: 'a', label: { ar: 'توزر', fr: 'Tozeur', en: 'Tozeur' } },
+        { id: 'b', label: { ar: 'المهدية', fr: 'Mahdia', en: 'Mahdia' } },
+        { id: 'c', label: { ar: 'وارجلان', fr: 'Wārjlān', en: 'Wārjlān' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'انطلق من توزر سنة 331 هـ.', fr: 'Il partit de Tozeur en 331 H.', en: 'He set out from Tozeur in 331 AH.' },
+    },
+  ],
+}
+
+// Questions that only make sense next to the others of their activity ("In which month?").
+export const REVISION_SKIP = new Set(['history-ibadi-g1-s1-l5/f2', 'history-ibadi-g1-s1-l5/f3'])
