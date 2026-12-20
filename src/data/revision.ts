@@ -1,7 +1,7 @@
 import type { QuizQuestion } from './types'
 
 // The grades the train is open for. Add a grade's id to open it; the others show "coming soon".
-export const REVISION_GRADES: readonly string[] = ['history-ibadi-g1']
+export const REVISION_GRADES: readonly string[] = ['history-ibadi-g1', 'history-ibadi-g2']
 
 // Extra questions for the revision train, by lesson id. The train builds its questions from the lessons'
 // own activities; these only top up lessons that have few true/false or multiple-choice ones.
@@ -234,6 +234,30 @@ export const REVISION_EXTRAS: Record<string, QuizQuestion[]> = {
       correctId: 'a',
       explanation: { ar: 'واشترط أن تعود الإمامة إلى المسلمين بعد وفاة معاوية.', fr: 'Il posa comme condition que l’imamat revienne aux musulmans après la mort de Mu‘āwiya.', en: 'He set the condition that the imamate return to the Muslims after Mu‘āwiya’s death.' },
     },
+    {
+      id: 'x-damascus',
+      type: 'mcq',
+      question: { ar: 'أيّ مدينةٍ جعلها معاوية عاصمةً له؟', fr: 'De quelle ville Mu‘āwiya fit-il sa capitale ?', en: 'Which city did Mu‘āwiya make his capital?' },
+      options: [
+        { id: 'a', label: { ar: 'دمشق', fr: 'Damas', en: 'Damascus' } },
+        { id: 'b', label: { ar: 'الكوفة', fr: 'Kūfa', en: 'Kūfa' } },
+        { id: 'c', label: { ar: 'البصرة', fr: 'Baṣra', en: 'Baṣra' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'جعل دمشق عاصمةً له، وأبقى الحكم لأسرته بني أميّة.', fr: 'Il fit de Damas sa capitale et garda le pouvoir dans sa famille, les Banū Umayya.', en: 'He made Damascus his capital and kept power within his family, Banū Umayya.' },
+    },
+    {
+      id: 'x-year41',
+      type: 'mcq',
+      question: { ar: 'في أيّ سنةٍ تسلّم معاوية الحكم؟', fr: 'En quelle année Mu‘āwiya prit-il le pouvoir ?', en: 'In which year did Mu‘āwiya take power?' },
+      options: [
+        { id: 'a', label: { ar: '41 هـ', fr: '41 H', en: '41 AH' } },
+        { id: 'b', label: { ar: '37 هـ', fr: '37 H', en: '37 AH' } },
+        { id: 'c', label: { ar: '64 هـ', fr: '64 H', en: '64 AH' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'تسلّم الحكم في 1 محرّم 41 هـ، بعد تنازل الحسن حقنًا للدماء.', fr: 'Il prit le pouvoir le 1er Muḥarram 41 H, al-Ḥasan ayant cédé l’imamat pour épargner le sang.', en: 'He took power on 1 Muḥarram 41 AH, after al-Ḥasan stepped down to spare bloodshed.' },
+    },
   ],
   'history-ibadi-g2-s1-l4': [
     {
@@ -259,6 +283,30 @@ export const REVISION_EXTRAS: Record<string, QuizQuestion[]> = {
       ],
       correctId: 'a',
       explanation: { ar: 'وكان يكتبها عن مشورة الإمام جابر بن زيد.', fr: 'Il les écrivait en consultant l’imam Jābir ibn Zayd.', en: 'He wrote them in consultation with Imam Jābir ibn Zayd.' },
+    },
+    {
+      id: 'x-teacher',
+      type: 'mcq',
+      question: { ar: 'من كان أستاذ ابن إباض في العلم، مع أنّه أصغر منه سنًّا؟', fr: 'Qui fut le maître d’Ibn Ibāḍ, bien que plus jeune que lui ?', en: 'Who was Ibn Ibāḍ’s teacher, although younger than him?' },
+      options: [
+        { id: 'a', label: { ar: 'جابر بن زيد', fr: 'Jābir ibn Zayd', en: 'Jābir ibn Zayd' } },
+        { id: 'b', label: { ar: 'نافع بن الأزرق', fr: 'Nāfi‘ ibn al-Azraq', en: 'Nāfi‘ ibn al-Azraq' } },
+        { id: 'c', label: { ar: 'عبد الله بن الزبير', fr: '‘Abd Allāh ibn al-Zubayr', en: '‘Abd Allāh ibn al-Zubayr' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'كان ابن إباض تلميذًا للإمام جابر، ويصدر عن مشورته.', fr: 'Ibn Ibāḍ était l’élève de l’imam Jābir et agissait sur son conseil.', en: 'Ibn Ibāḍ was Imam Jābir’s student and acted on his advice.' },
+    },
+    {
+      id: 'x-makka63',
+      type: 'mcq',
+      question: { ar: 'في أيّ سنةٍ شارك ابن إباض في الدفاع عن مكّة؟', fr: 'En quelle année Ibn Ibāḍ participa-t-il à la défense de La Mecque ?', en: 'In which year did Ibn Ibāḍ help defend Makkah?' },
+      options: [
+        { id: 'a', label: { ar: '63 هـ', fr: '63 H', en: '63 AH' } },
+        { id: 'b', label: { ar: '37 هـ', fr: '37 H', en: '37 AH' } },
+        { id: 'c', label: { ar: '86 هـ', fr: '86 H', en: '86 AH' } },
+      ],
+      correctId: 'a',
+      explanation: { ar: 'شارك في الدفاع عنها سنة 63 هـ، حين هاجمها الأمويون.', fr: 'Il participa à sa défense en 63 H, quand les Omeyyades l’attaquèrent.', en: 'He helped defend it in 63 AH, when the Umayyads attacked it.' },
     },
   ],
   'history-ibadi-g3-s1-l2': [
@@ -303,5 +351,14 @@ export const REVISION_EXTRAS: Record<string, QuizQuestion[]> = {
   ],
 }
 
-// Questions that only make sense next to the others of their activity ("In which month?").
-export const REVISION_SKIP = new Set(['history-ibadi-g1-s1-l5/f2', 'history-ibadi-g1-s1-l5/f3'])
+// Questions left out of the train: those that only make sense next to the others of their activity ("In which
+// month?"), and matching pairs whose wording gives the answer away ("Why…?" with a single "Because…").
+export const REVISION_SKIP = new Set([
+  'history-ibadi-g1-s1-l5/f2',
+  'history-ibadi-g1-s1-l5/f3',
+  'history-ibadi-g2-s1-l5/q-life:g-origin',
+  'history-ibadi-g2-s1-l5/q-life:g-prison',
+  'history-ibadi-g2-s1-l5/q-life:g-cellar',
+  'history-ibadi-g2-s1-l5/q-life:g-chains',
+  'history-ibadi-g2-s1-l5/q-words:w-rustam',
+])
