@@ -112,6 +112,9 @@ const G2_S1_SKIPS = [0, 1, 2, 3, 4, 5]
 // nafusaJerba lesson 5, nizamHalqa lesson 6; skip those stubs to avoid duplication.
 const G3_S1_SKIPS = [0, 1, 2, 3, 4, 5]
 
+// Semester 2: fathMakka (g1), islamMaghrib (g2) and halqatAzzaba (g3) own lesson 1 of their grade.
+const S2_SKIPS = [0]
+
 export const historyIbadiLessons: Lesson[] = Object.entries(GRADE_SEMESTER_MAP).flatMap(
   ([gradeId, [slot1, slot2]]) => [
     ...CURRICULUM[slot1]
@@ -122,6 +125,8 @@ export const historyIbadiLessons: Lesson[] = Object.entries(GRADE_SEMESTER_MAP).
           !(gradeId === 'history-ibadi-g3' && G3_S1_SKIPS.includes(i)),
       )
       .map((def) => makeStubLesson(gradeId, 's1', slot1, CURRICULUM[slot1].indexOf(def) + 1, def)),
-    ...CURRICULUM[slot2].map((def, i) => makeStubLesson(gradeId, 's2', slot2, i + 1, def)),
+    ...CURRICULUM[slot2]
+      .map((def, i) => makeStubLesson(gradeId, 's2', slot2, i + 1, def))
+      .filter((_, i) => !S2_SKIPS.includes(i)),
   ],
 )

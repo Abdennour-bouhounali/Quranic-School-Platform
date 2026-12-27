@@ -377,3 +377,54 @@ Post-processing: `cells` v2: a small cross finial on the dome painted out with s
 Pending (optional):
 - **mzab.png**: a stream runs through the wadi, and the M'zab wadi is usually dry. Regenerate with `dry sandy riverbed` if wanted.
 - **cave.png**: the blurred book pages show as a soft grey patch.
+
+### public/images/lessons/fath-makka/
+
+10 images, Flux (schnell via Cloudflare Workers AI, 8 steps). Shared suffix below. Every image reviewed by eye: no human figure, no legible text.
+Rejected: `hero` v1 (torn-paper border), `usama` v1 (floating banner), `arafat` v1 (a tiny figure).
+Post-processing: `rubble`: 4% border crop. `taif`: bottom 5% cropped (pseudo-signature).
+
+- **hero.png**: `Full-frame wide landscape, a dry desert valley at golden dawn with an ancient town of many small flat-roofed mud-brick houses in the middle, bare dark rocky mountains all around, sun rays filling the valley, quiet empty uninhabited landscape`
+- **raid.png**: `A small desert camp of goat-hair tents at night beside a stone well, an overturned clay jar and a fallen tent pole on the sand, dying embers of a campfire, moonlight, deep blue shadows, tense silent mood, empty uninhabited scene`
+- **road.png**: `A long dusty desert track winding between dark rocky hills under a strong midday sun, a few acacia trees, kneeling camels resting beside waterskins and saddlebags, empty uninhabited landscape`
+- **door.png**: `An old heavy wooden door standing open in a plain mud-brick house wall, warm golden light coming from inside, a clay water jar beside the threshold, narrow sandy lane at early morning, peaceful welcoming mood, empty uninhabited scene`
+- **rubble.png**: `Close-up of a heap of shattered grey stone blocks and dust on sandy ground, an iron pickaxe and an axe with wooden handles leaning on the rubble, a bright beam of morning sunlight falling on it, empty uninhabited scene`
+- **hunayn.png** (explorer): `Elevated bird's-eye illustrated view of a narrow winding desert valley between two steep rocky mountain sides, a dry sandy riverbed in the middle, thorn bushes and acacia trees, large boulders and dark clefts on the slopes, early dawn mist, map-like clarity, empty uninhabited landscape`
+- **taif.png**: `An ancient fortress of rough brown stone with a round corner tower on a green highland, thick walls and a closed wooden gate, vineyards and palm trees around, clear blue sky, empty uninhabited landscape`
+- **delegations.png**: `Many camels kneeling and resting with colourful woven saddlebags near a green date palm oasis town of low mud-brick houses, several tracks coming from the desert and meeting at the oasis, warm late afternoon light, empty uninhabited scene`
+- **arafat.png**: `A single small rocky granite hill rising in the middle of a vast flat sandy plain, distant bare mountains all around, acacia bushes, bright solemn afternoon light, huge clear sky, pristine empty wilderness`
+- **usama.png**: `A saddled brown horse tied to a palm trunk at the edge of a palm oasis at early morning, a round leather shield, rolled cloth tents and waterskins packed on the sand beside it, a long empty track leading to distant hills, empty uninhabited scene`
+
+### public/images/lessons/islam-maghrib/
+
+9 images, Flux (schnell via Cloudflare Workers AI, 8 steps). Shared suffix below. Every image reviewed by eye: no human figure, no legible text.
+Rejected: `dawn` v1 (cross on the dome), `land` v1 (unusable as a map), `road` v1 (a tiny figure), `mosque` v1 (modern window).
+Post-processing: `fortress`: top 14% cropped (flag). `road`, `mosque`: bottoms cropped (pseudo-signatures).
+
+- **hero.png**: `Wide panoramic view of an ancient North African coast at golden sunrise, turquoise Mediterranean sea on one side, green mountains and fertile plain with ruined Roman columns, golden desert far on the horizon, quiet empty uninhabited landscape`
+- **tribes.png**: `An ancient Berber mountain village of stone and clay houses with flat roofs built in tiers on a rocky slope, olive trees and terraced fields, goats grazing, warm light, quiet empty scene`
+- **fortress.png**: `An ancient Byzantine stone fortress with thick square towers on a rocky Mediterranean shore, wooden ships with furled sails anchored below, grey-blue sea, late afternoon light, empty uninhabited scene`
+- **road.png**: `Vast empty desert with a long caravan track fading into the horizon at late afternoon, in the foreground two tired camels kneeling beside flat empty goatskin waterskins and empty woven grain sacks on the sand, heat haze, pristine empty wilderness`
+- **kairouan.png**: `A new ancient town under construction on a wide flat grassy steppe, low mud-brick walls rising around a large open courtyard with rows of stone columns, stacks of bricks, wooden scaffolding and ropes, kneeling camels, morning light, empty uninhabited scene`
+- **land.png** (explorer): `Elevated bird's-eye illustrated panorama of a North African landscape seen from the south to the north: golden sand dunes with a small palm oasis in the foreground, a long rocky mountain range with a clay village in the middle, a green coastal plain with a small walled stone harbour town behind it, a wide blue sea at the top, map-like clarity, empty uninhabited`
+- **mosque.png**: `Interior of a very old dim prayer hall, a forest of worn ancient marble columns with rough brick horseshoe arches, bare plaster walls, worn stone floor, shafts of golden light falling from high small openings, quiet empty room`
+- **strait.png**: `A narrow blue sea strait between two mountainous coasts at sunrise, a huge limestone rock mountain rising from the far shore, several old wooden sailing boats with cream sails near the sandy beach in the foreground, empty uninhabited landscape`
+- **dawn.png**: `Bright gentle sunrise over a green North African mountain valley with olive groves and wheat fields, a cluster of flat-roofed clay houses on the slope, a clear stream in the foreground, fresh hopeful mood, quiet empty uninhabited landscape`
+
+### public/images/lessons/halqat-azzaba/
+
+9 images, Flux (schnell via Cloudflare Workers AI, 8 steps). Shared suffix below. Every image reviewed by eye: no human figure, no legible text.
+Rejected: `hero` v1 (pseudo-script), `olives` v1 (text), `tablets` v1 (looked like cutting boards).
+Post-processing: `tablets`: top cropped (modern lamp) and wall sockets patched. `school`: cropped to remove two rooftop figures.
+
+- **hero.png**: `Interior of a small ancient whitewashed Saharan prayer hall with thick plain pillars and low arches, bare smooth walls, round woven palm mats laid on the floor in a wide circle around one glowing clay oil lamp, warm golden light, quiet empty room`
+- **tablets.png**: `Still life in an old clay-walled Saharan classroom: a row of dark aged wooden writing slates with pointed tops leaning against the wall, worn brown wood with blank smooth faces, a reed pen in a small clay inkwell on a woven palm mat, warm lamplight, quiet empty room`
+- **camp.png**: `A small travelling camp in a rocky desert valley at dawn, simple cream cloth tents in a circle, kneeling camels loaded with bundles of closed leather books, a cooking pot over a small fire, golden light, empty uninhabited scene`
+- **tree.png**: `A large solitary shady tree on a quiet green hillside far from a small mud-brick village, a palm mat and a rolled parchment beneath the tree, a clay water jug, calm peaceful light, empty uninhabited landscape`
+- **school.png** (explorer): `Elevated view into the courtyard of an ancient Saharan mud-brick boarding school, on the left a row of small rooms with low wooden doors, in the center a round stone well, on the right an open arcade with palm mats and books, in the front corner a clay oven with stacked wooden bowls, date palms, daylight, map-like clarity, empty uninhabited`
+- **mosque.png**: `An ancient mud-brick mosque with a plain low dome in a dense palm oasis town of the Sahara, sandy square in front, late afternoon golden light, plain bare walls, quiet empty scene`
+- **mill.png**: `An old traditional olive oil mill inside a stone vaulted room, a large round stone basin with a heavy cylindrical millstone on a wooden beam, clay jars of oil along the wall, soft light from a small window, empty uninhabited scene`
+- **olives.png**: `Rows of young olive trees in a carefully tended green orchard, irrigation channel with clear water, a clay village on the horizon, soft plain morning sky, wide landscape, empty uninhabited`
+- **mzab.png**: `A compact ancient walled Saharan town of cream and ochre cube houses climbing a rocky hill in tiers, a dense palm grove below in a dry sandy riverbed, warm sunset light, quiet empty landscape`
+
+Shared suffix of the three folders above: `painterly digital illustration, premium educational storybook style, soft cinematic light, restrained palette of warm sand, cream, deep emerald green and subtle gold, clean composition, highly detailed`

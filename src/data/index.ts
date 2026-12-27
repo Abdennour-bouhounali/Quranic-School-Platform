@@ -25,6 +25,9 @@ import { ahlIstiqama45 } from './lessons/history-ibadi/g3-s1-l3-ahl-istiqama-4-5
 import { warjlanSadrata } from './lessons/history-ibadi/g3-s1-l4-warjlan-sadrata'
 import { nafusaJerba } from './lessons/history-ibadi/g3-s1-l5-nafusa-jerba'
 import { nizamHalqa } from './lessons/history-ibadi/g3-s1-l6-nizam-halqa'
+import { fathMakka } from './lessons/history-ibadi/g1-s2-l1-fath-makka'
+import { islamMaghrib } from './lessons/history-ibadi/g2-s2-l1-islam-maghrib'
+import { halqatAzzaba } from './lessons/history-ibadi/g3-s2-l1-halqat-azzaba'
 import { historyIbadiLessons } from './lessons/history-ibadi'
 import { REVISION_EASY, REVISION_EXTRAS, REVISION_GRADES, REVISION_SKIP } from './revision'
 import type { Grade, Lesson, Module, QuizQuestion, Semester } from './types'
@@ -51,6 +54,9 @@ const lessons: Lesson[] = [
   warjlanSadrata,
   nafusaJerba,
   nizamHalqa,
+  fathMakka,
+  islamMaghrib,
+  halqatAzzaba,
   ...historyIbadiLessons,
 ]
 
