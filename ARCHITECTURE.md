@@ -32,7 +32,7 @@ src/
     LessonPage.tsx            # step-by-step lesson shell: progress, navigation, presentation mode
     TrainGamePage.tsx         # revision train: name + grade, run, result
   lib/
-    useHashRoute.ts           # tiny router (#/, #/lesson/<id>, #/game/train)
+    useHashRoute.ts           # tiny router (#/, #/lesson/<id>, #/game/train, #/game/train/<lesson id>)
     useLessonProgress.ts      # localStorage progress per lesson
     usePresentationMode.ts    # fullscreen + large-type classroom mode
     utils.ts                  # cn, shuffle, safe localStorage helpers
@@ -96,6 +96,7 @@ A three-lane runner, ported from "Les rails de Zéro" (smarter-academy-fr) and r
 
 - `questions.ts` builds a run from the published lessons of a grade: every question of the grade (more than 100), simplest first: `REVISION_EASY` (`data/revision.ts`), true/false, multiple choice, then matching/ordering; each group turns through the lessons, lesson 1 → latest. A newly published lesson joins by itself.
 - `src/data/revision.ts` holds `REVISION_GRADES` (grades the game is open for; the others show "coming soon"), the extra questions and the skipped ones.
+- One lesson's own train: a lesson listed in `src/data/lesson-train/` shows a button on its last page that opens `#/game/train/<lesson id>`. The run asks only that lesson's questions (the ones it gives its grade, plus its topic questions: places, names, dates, values, wisdoms), simplest first, and ends with the hard wisdom questions. The topic questions are not part of the grade's run. Records are kept under the lesson id.
 - `sim.ts` + `track.ts` are the rules (no DOM), `render.ts` draws the canvas, `TrainBoard.tsx` is the interface over it.
 - `store.ts` keeps the player's name, highest score and questions already asked in localStorage, per grade and name. Nothing is sent.
 - Three hearts (`LIVES`) per game, one lost per fall or missed question, never earned back. While one is left the run continues from the same place with its score; without hearts the game is over and begins again from zero (first question, score 0, three hearts); the best score is kept. The run opens in full screen where the browser allows it (`FullscreenButton.tsx`).

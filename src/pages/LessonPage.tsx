@@ -10,11 +10,11 @@ import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { LessonProgress } from '@/components/ui/LessonProgress'
 import { SectionRenderer, type SectionNav } from '@/features/lesson/sections'
 
-type Props = { lesson: Lesson; onExit: () => void }
+type Props = { lesson: Lesson; onExit: () => void; /** Absent while the lesson has no train of its own. */ onOpenTrain?: () => void }
 
 const HINT_MS = 3500
 
-export function LessonPage({ lesson, onExit }: Props) {
+export function LessonPage({ lesson, onExit, onOpenTrain }: Props) {
   const { t, tx, dir } = useI18n()
   const sectionIds = useMemo(() => lesson.sections.map((s) => s.id), [lesson])
   const { progress, goTo, reset } = useLessonProgress(lesson.id, sectionIds)
@@ -41,6 +41,7 @@ export function LessonPage({ lesson, onExit }: Props) {
       setRunId((r) => r + 1)
     },
     sections: lesson.sections,
+    openTrain: onOpenTrain,
   }
 
   // Presentation keys: PageUp/PageDown (what presenter clickers send) always work;

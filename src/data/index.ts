@@ -29,6 +29,7 @@ import { fathMakka } from './lessons/history-ibadi/g1-s2-l1-fath-makka'
 import { islamMaghrib } from './lessons/history-ibadi/g2-s2-l1-islam-maghrib'
 import { halqatAzzaba } from './lessons/history-ibadi/g3-s2-l1-halqat-azzaba'
 import { historyIbadiLessons } from './lessons/history-ibadi'
+import { LESSON_TRAIN, type LessonTrainQuestion } from './lesson-train'
 import { REVISION_EASY, REVISION_EXTRAS, REVISION_GRADES, REVISION_SKIP } from './revision'
 import type { Grade, Lesson, Module, QuizQuestion, Semester } from './types'
 
@@ -121,4 +122,10 @@ export function isSkippedInRevision(lessonId: string, questionId: string): boole
   return REVISION_SKIP.has(`${lessonId}/${questionId}`)
 }
 
+/** The topic questions of a lesson's own train; none while the lesson has no train of its own. */
+export function getLessonTrain(lessonId: string): LessonTrainQuestion[] {
+  return LESSON_TRAIN[lessonId] ?? []
+}
+
+export type { LessonTopic, LessonTrainQuestion } from './lesson-train'
 export type * from './types'

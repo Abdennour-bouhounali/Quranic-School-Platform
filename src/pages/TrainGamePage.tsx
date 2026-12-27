@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, BookOpenText, GraduationCap, Home, MoveHorizontal, MoveVertical, RotateCcw, Signpost, Trophy } from 'lucide-react'
-import { getGrades, getRevisionLessons, type Grade } from '@/data'
-import { useI18n } from '@/i18n'
+import { ArrowLeft, ArrowRight, BookOpenText, GraduationCap, Home, MoveHorizontal, MoveVertical, Play, RotateCcw, Signpost, Trophy } from 'lucide-react'
+import { getGrades, getRevisionLessons, type Lesson } from '@/data'
+import { useI18n, type LocalizedText } from '@/i18n'
 import { createAudio } from '@/features/train/audio'
 import { formatScore } from '@/features/train/format'
-import { buildRun } from '@/features/train/questions'
+import { buildLessonRun, buildRun, lessonRunLength } from '@/features/train/questions'
 import { FullscreenButton, enterFullscreen, leaveFullscreen } from '@/features/train/FullscreenButton'
 import { lessonsToReview } from '@/features/train/review'
 import { ScoreCardButton } from '@/features/train/ScoreCardButton'
@@ -13,13 +13,17 @@ import { MAX_NAME, cleanName, keepPlayer, keepRun, readPlayer, readTrainRecord }
 import type { RunResult, TrainQuestion } from '@/features/train/types'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 
-type Props = { onExit: () => void; onOpenLesson: (lessonId: string) => void }
+/** What a run is about, a grade or one lesson: the records are kept under its id. */
+type Subject = { id: string; title: LocalizedText }
+
+// With `lesson`, the train asks about that lesson only, and `onExit` goes back to it.
+type Props = { lesson?: Lesson; onExit: () => void; onOpenLesson: (lessonId: string) => void }
 type Stage =
   | { name: 'menu' }
-  | { name: 'play'; run: number; grade: Grade; player: string; questions: TrainQuestion[] }
-  | { name: 'result'; grade: Grade; player: string; result: RunResult; best: number }
+  | { name: 'play'; run: number; grade: Subject; player: string; questions: TrainQuestion[] }
+  | { name: 'result'; grade: Subject; player: string; result: RunResult; best: number }
 
-export default function TrainGamePage({ onExit, onOpenLesson }: Props) {
+export default function TrainGamePage({ lesson, onExit, onOpenLesson }: Props) {
   const { tx, locale } = useI18n()
   const [stage, setStage] = useState<Stage>({ name: 'menu' })
   const [audio] = useState(createAudio)
@@ -27,18 +31,19 @@ export default function TrainGamePage({ onExit, onOpenLesson }: Props) {
   useEffect(() => () => audio.dispose(), [audio])
   useEffect(() => leaveFullscreen, [])
 
-  const play = (grade: Grade, player: string) => {
+  const play = (grade: Subject, player: string) => {
     audio.unlock()
     keepPlayer(player)
     runs.current += 1
     const seen = new Set(readTrainRecord(grade.id, player).seen)
-    setStage({ name: 'play', run: runs.current, grade, player, questions: buildRun(grade.id, locale, seen) })
+    setStage({ name: 'play', run: runs.current, grade, player, questions: lesson ? buildLessonRun(lesson, locale, seen) : buildRun(grade.id, locale, seen) })
   }
 
   switch (stage.name) {
     case 'menu':
       return (
         <Menu
+          lesson={lesson}
           onExit={onExit}
           onPlay={(grade, player) => {
             enterFullscreen()
@@ -64,6 +69,7 @@ export default function TrainGamePage({ onExit, onOpenLesson }: Props) {
       return (
         <Result
           {...stage}
+          oneLesson={Boolean(lesson)}
           onAgain={() => play(stage.grade, stage.player)}
           onMenu={() => setStage({ name: 'menu' })}
           onExit={onExit}
@@ -75,7 +81,7 @@ export default function TrainGamePage({ onExit, onOpenLesson }: Props) {
 
 // ── the menu: a name, then a grade ───────────────────────────────────────────
 
-function Menu({ onExit, onPlay }: { onExit: () => void; onPlay: (grade: Grade, player: string) => void }) {
+function Menu({ lesson, onExit, onPlay }: { lesson?: Lesson; onExit: () => void; onPlay: (grade: Subject, player: string) => void }) {
   const { t, tx, dir } = useI18n()
   const [name, setName] = useState(readPlayer)
   const [needName, setNeedName] = useState(false)
@@ -84,7 +90,7 @@ function Menu({ onExit, onPlay }: { onExit: () => void; onPlay: (grade: Grade, p
   const Back = dir === 'rtl' ? ArrowRight : ArrowLeft
   const Go = dir === 'rtl' ? ArrowLeft : ArrowRight
 
-  const choose = (grade: Grade) => {
+  const choose = (grade: Subject) => {
     if (player) return onPlay(grade, player)
     setNeedName(true)
     inputRef.current?.focus()
@@ -99,7 +105,7 @@ function Menu({ onExit, onPlay }: { onExit: () => void; onPlay: (grade: Grade, p
       <div className="relative mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 p-3 sm:p-5">
         <header className="flex items-center justify-between gap-3">
           <button type="button" onClick={onExit} className="btn-secondary">
-            <Back className="h-4 w-4" aria-hidden /> {t('train.home')}
+            <Back className="h-4 w-4" aria-hidden /> {t(lesson ? 'train.backToLesson' : 'train.home')}
           </button>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
@@ -111,7 +117,8 @@ function Menu({ onExit, onPlay }: { onExit: () => void; onPlay: (grade: Grade, p
         <main className="my-auto space-y-5 rounded-[2rem] border border-cream-deep/70 bg-cream-soft/95 p-5 shadow-card sm:p-8">
           <div className="text-center">
             <h1 className="text-3xl font-semibold sm:text-4xl">{t('train.title')}</h1>
-            <p className="mx-auto mt-2 max-w-xl leading-relaxed text-ink-soft">{t('train.text')}</p>
+            {lesson && <p className="mt-2 text-xl font-semibold text-emerald-deep">{tx(lesson.title)}</p>}
+            <p className="mx-auto mt-2 max-w-xl leading-relaxed text-ink-soft">{t(lesson ? 'train.lessonText' : 'train.text')}</p>
           </div>
 
           <div>
@@ -135,51 +142,55 @@ function Menu({ onExit, onPlay }: { onExit: () => void; onPlay: (grade: Grade, p
               className="min-h-12 w-full rounded-2xl border-2 border-cream-deep bg-white px-4 text-lg font-semibold text-ink outline-none placeholder:font-normal placeholder:text-ink-muted focus:border-emerald-leaf"
             />
             <p id="train-name-hint" role={needName ? 'alert' : undefined} className={needName ? 'mt-1.5 text-sm font-semibold text-clay' : 'mt-1.5 text-sm text-ink-muted'}>
-              {t(needName ? 'train.nameNeeded' : 'train.nameHint')}
+              {t(needName ? (lesson ? 'train.nameNeededLesson' : 'train.nameNeeded') : 'train.nameHint')}
             </p>
           </div>
 
-          <section aria-labelledby="train-grades">
-            <h2 id="train-grades" className="mb-1.5 font-semibold">
-              {t('train.choose')}
-            </h2>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {getGrades().map((grade) => {
-                const lessons = getRevisionLessons(grade.id)
-                const best = player ? readTrainRecord(grade.id, player).points : 0
-                return (
-                  <button
-                    key={grade.id}
-                    type="button"
-                    disabled={!lessons.length}
-                    onClick={() => choose(grade)}
-                    className="flex flex-col items-start gap-1 rounded-3xl border-2 border-cream-deep bg-white p-4 text-start transition-colors enabled:hover:border-emerald-leaf disabled:opacity-60"
-                  >
-                    <span className="flex w-full items-center justify-between text-emerald-deep">
-                      <GraduationCap className="h-6 w-6" aria-hidden />
-                      <Go className="h-5 w-5" aria-hidden />
-                    </span>
-                    <span className="text-lg font-semibold">{tx(grade.title)}</span>
-                    <span className="text-sm text-ink-soft">
-                      {lessons.length ? (
-                        <>
-                          {t('train.lessonsRange')} <span className="num" dir="ltr">{lessons[0].order}–{lessons[lessons.length - 1].order}</span>
-                        </>
-                      ) : (
-                        t('train.soon')
-                      )}
-                    </span>
-                    {best > 0 && (
-                      <span className="flex items-center gap-1 text-sm font-semibold text-ink">
-                        <Trophy className="h-4 w-4 text-gold" aria-hidden /> <span className="sr-only">{t('train.best')}</span>
-                        <span className="num" dir="ltr">{formatScore(best)}</span>
+          {lesson ? (
+            <LessonStart lesson={lesson} player={player} onStart={() => choose(lesson)} />
+          ) : (
+            <section aria-labelledby="train-grades">
+              <h2 id="train-grades" className="mb-1.5 font-semibold">
+                {t('train.choose')}
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {getGrades().map((grade) => {
+                  const lessons = getRevisionLessons(grade.id)
+                  const best = player ? readTrainRecord(grade.id, player).points : 0
+                  return (
+                    <button
+                      key={grade.id}
+                      type="button"
+                      disabled={!lessons.length}
+                      onClick={() => choose(grade)}
+                      className="flex flex-col items-start gap-1 rounded-3xl border-2 border-cream-deep bg-white p-4 text-start transition-colors enabled:hover:border-emerald-leaf disabled:opacity-60"
+                    >
+                      <span className="flex w-full items-center justify-between text-emerald-deep">
+                        <GraduationCap className="h-6 w-6" aria-hidden />
+                        <Go className="h-5 w-5" aria-hidden />
                       </span>
-                    )}
-                  </button>
-                )
-              })}
-            </div>
-          </section>
+                      <span className="text-lg font-semibold">{tx(grade.title)}</span>
+                      <span className="text-sm text-ink-soft">
+                        {lessons.length ? (
+                          <>
+                            {t('train.lessonsRange')} <span className="num" dir="ltr">1–{lessons.length}</span>
+                          </>
+                        ) : (
+                          t('train.soon')
+                        )}
+                      </span>
+                      {best > 0 && (
+                        <span className="flex items-center gap-1 text-sm font-semibold text-ink">
+                          <Trophy className="h-4 w-4 text-gold" aria-hidden /> <span className="sr-only">{t('train.best')}</span>
+                          <span className="num" dir="ltr">{formatScore(best)}</span>
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          )}
 
           <ul className="grid gap-2 text-sm text-ink-soft sm:grid-cols-3">
             <How icon={<MoveHorizontal className="h-5 w-5" aria-hidden />}>{t('train.howMove')}</How>
@@ -189,6 +200,28 @@ function Menu({ onExit, onPlay }: { onExit: () => void; onPlay: (grade: Grade, p
           <p className="text-center text-sm text-ink-muted">{t('train.howTouch')}</p>
         </main>
       </div>
+    </div>
+  )
+}
+
+function LessonStart({ lesson, player, onStart }: { lesson: Lesson; player: string; onStart: () => void }) {
+  const { t } = useI18n()
+  const best = player ? readTrainRecord(lesson.id, player).points : 0
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <button type="button" className="btn-primary min-h-14 px-10 text-lg" onClick={onStart}>
+        <Play className="h-5 w-5" aria-hidden /> {t('train.play')}
+      </button>
+      <p className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-ink-soft">
+        <span>
+          {t('train.questionsCount')} <b className="num text-ink">{lessonRunLength(lesson)}</b>
+        </span>
+        {best > 0 && (
+          <span className="flex items-center gap-1">
+            <Trophy className="h-4 w-4 text-gold" aria-hidden /> {t('train.best')}: <b className="num text-ink" dir="ltr">{formatScore(best)}</b>
+          </span>
+        )}
+      </p>
     </div>
   )
 }
@@ -205,7 +238,8 @@ function How({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 // ── the end of a run ─────────────────────────────────────────────────────────
 
 type ResultProps = {
-  grade: Grade
+  oneLesson: boolean
+  grade: Subject
   player: string
   result: RunResult
   best: number
@@ -215,7 +249,7 @@ type ResultProps = {
   onOpenLesson: (lessonId: string) => void
 }
 
-function Result({ grade, player, result, best, onAgain, onMenu, onExit, onOpenLesson }: ResultProps) {
+function Result({ oneLesson, grade, player, result, best, onAgain, onMenu, onExit, onOpenLesson }: ResultProps) {
   const { t, tx } = useI18n()
   const missed = result.missed
   const topRef = useRef<HTMLHeadingElement>(null)
@@ -242,11 +276,13 @@ function Result({ grade, player, result, best, onAgain, onMenu, onExit, onOpenLe
             <ScoreCardButton player={player} grade={tx(grade.title)} best={best} lessons={lessonsToReview(missed)} />
           </div>
           <div className="flex flex-wrap justify-center gap-2">
-            <button type="button" className="btn-ghost" onClick={onMenu}>
-              <GraduationCap className="h-5 w-5" aria-hidden /> {t('train.otherGrade')}
-            </button>
+            {!oneLesson && (
+              <button type="button" className="btn-ghost" onClick={onMenu}>
+                <GraduationCap className="h-5 w-5" aria-hidden /> {t('train.otherGrade')}
+              </button>
+            )}
             <button type="button" className="btn-ghost" onClick={onExit}>
-              <Home className="h-5 w-5" aria-hidden /> {t('train.home')}
+              {oneLesson ? <BookOpenText className="h-5 w-5" aria-hidden /> : <Home className="h-5 w-5" aria-hidden />} {t(oneLesson ? 'train.backToLesson' : 'train.home')}
             </button>
           </div>
         </section>
@@ -264,9 +300,11 @@ function Result({ grade, player, result, best, onAgain, onMenu, onExit, onOpenLe
                   {t('train.answerWas')} {q.values[q.good].text}
                 </p>
                 {q.explanation && <p className="mt-1 leading-relaxed text-ink-soft">{q.explanation}</p>}
-                <button type="button" className="btn-ghost mt-2" onClick={() => onOpenLesson(q.lessonId)}>
-                  <BookOpenText className="h-4 w-4" aria-hidden /> {t('train.reviewLesson')}
-                </button>
+                {!oneLesson && (
+                  <button type="button" className="btn-ghost mt-2" onClick={() => onOpenLesson(q.lessonId)}>
+                    <BookOpenText className="h-4 w-4" aria-hidden /> {t('train.reviewLesson')}
+                  </button>
+                )}
               </article>
             ))}
           </section>

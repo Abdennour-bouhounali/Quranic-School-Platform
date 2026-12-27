@@ -1,5 +1,6 @@
-import { getRevisionEasy, getRevisionExtras, getRevisionLessons, isSkippedInRevision, type Lesson, type QuizQuestion } from '@/data'
+import { getLessonTrain, getRevisionEasy, getRevisionExtras, getRevisionLessons, isSkippedInRevision, type Lesson, type LessonTopic, type QuizQuestion } from '@/data'
 import type { Locale, LocalizedText } from '@/i18n'
+import { ui } from '@/i18n/strings'
 import { shuffle } from '@/lib/utils'
 import type { Tier, TrainQuestion, TrainValue } from './types'
 
@@ -10,7 +11,7 @@ import type { Tier, TrainQuestion, TrainValue } from './types'
 //   tier 3 (hard)    which one goes with X, which came first: matching, ordering, placement
 
 type Answer = { text: LocalizedText; ok: boolean }
-type Draft = { id: string; tier: Tier; context?: LocalizedText; question: LocalizedText; explanation: LocalizedText } & (
+type Draft = { id: string; tier: Tier; context?: LocalizedText; question: LocalizedText; explanation: LocalizedText; /** what to learn from the lesson: closes its train */ last?: boolean } & (
   | { form: 'judge'; truth: boolean }
   // the right answer, and at least two wrong ones
   | { form: 'pick'; right: LocalizedText; wrong: LocalizedText[] }
@@ -92,15 +93,35 @@ function draftsOf(lesson: Lesson): Draft[] {
   }
   const easy = getRevisionEasy(lesson.id).flatMap(fromQuiz).map((d): Draft => ({ ...d, tier: 1 }))
   drafts.unshift(...easy)
-  // the same question with the same answer is asked once, in its simplest form
+  const usable = onlyOnce(drafts.filter((d) => isReadable(d) && !isSkippedInRevision(lesson.id, d.id)))
+  // placement cards lean on their activity's setting: only used when a lesson has no better hard question
+  return usable.some((d) => d.tier === 3) ? usable : [...usable, ...placement.filter(isReadable)]
+}
+
+/** The same question with the same answer is asked once: the first one stays. */
+function onlyOnce(drafts: Draft[]): Draft[] {
   const once = new Set<string>()
   const isNew = (d: Draft) => {
     const key = `${d.question.ar}|${d.form === 'pick' ? d.right.ar : d.truth}`
     return !once.has(key) && Boolean(once.add(key))
   }
-  const usable = drafts.filter((d) => isReadable(d) && !isSkippedInRevision(lesson.id, d.id) && isNew(d))
-  // placement cards lean on their activity's setting: only used when a lesson has no better hard question
-  return usable.some((d) => d.tier === 3) ? usable : [...usable, ...placement.filter(isReadable)]
+  return drafts.filter(isNew)
+}
+
+const TOPIC: Record<LessonTopic, LocalizedText> = {
+  place: ui.train.topicPlace,
+  name: ui.train.topicName,
+  date: ui.train.topicDate,
+  value: ui.train.topicValue,
+  wisdom: ui.train.topicWisdom,
+}
+
+/** One lesson's own train: the questions it gives to its grade's train, and its topic questions. */
+function lessonDrafts(lesson: Lesson): Draft[] {
+  const topics = getLessonTrain(lesson.id).map(({ id, topic, level, question, answers: [right, ...wrong], explanation }): Draft => ({
+    id, tier: level, form: 'pick', context: TOPIC[topic], question, right, wrong, explanation, last: topic === 'wisdom',
+  }))
+  return onlyOnce([...draftsOf(lesson), ...topics.filter(isReadable)])
 }
 
 function isReadable(d: Draft) {
@@ -165,12 +186,23 @@ export function questionBank(gradeId: string, locale: Locale): TrainQuestion[] {
  * Questions not asked yet (`seen`) come first in their group, so playing again brings new ones.
  */
 export function buildRun(gradeId: string, locale: Locale, seen: ReadonlySet<string>): TrainQuestion[] {
-  const pools = getRevisionLessons(gradeId).map((lesson) => ({ lesson, drafts: draftsOf(lesson) }))
+  return inOrder(getRevisionLessons(gradeId).map((lesson) => ({ lesson, drafts: draftsOf(lesson) })), locale, seen)
+}
+
+/** One run of a single lesson, in the same order; it ends with what to learn from the lesson. */
+export function buildLessonRun(lesson: Lesson, locale: Locale, seen: ReadonlySet<string>): TrainQuestion[] {
+  return inOrder([{ lesson, drafts: lessonDrafts(lesson) }], locale, seen)
+}
+
+export const lessonRunLength = (lesson: Lesson) => lessonDrafts(lesson).length
+
+function inOrder(pools: { lesson: Lesson; drafts: Draft[] }[], locale: Locale, seen: ReadonlySet<string>): TrainQuestion[] {
   const groups: ((d: Draft) => boolean)[] = [
     (d) => d.tier === 1 && d.form === 'pick',
     (d) => d.tier === 1 && d.form === 'judge',
     (d) => d.tier === 2,
-    (d) => d.tier === 3,
+    (d) => d.tier === 3 && !d.last,
+    (d) => d.tier === 3 && Boolean(d.last),
   ]
   return groups.flatMap((inGroup, g) => {
     const rows = pools.map(({ lesson, drafts }) => {

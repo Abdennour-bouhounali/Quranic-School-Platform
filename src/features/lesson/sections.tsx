@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, BookOpen, Lock, RotateCcw, Sparkles } from 'lucide-react'
+import { ArrowRight, BookOpen, Lock, Play, RotateCcw, Sparkles } from 'lucide-react'
 import type {
   BalanceSection,
   BlitzSection,
@@ -62,6 +62,7 @@ export type SectionNav = {
   goTo: (index: number) => void
   restart: () => void
   sections: LessonSection[]
+  openTrain?: () => void
 }
 
 type Props<S> = { section: S; nav: SectionNav }
@@ -517,6 +518,19 @@ function Completion({ section, nav }: Props<CompletionSection>) {
           ))}
         </ul>
       </section>
+
+      {nav.openTrain && (
+        <section className="card flex flex-col gap-5 overflow-hidden !p-0 sm:flex-row sm:items-center">
+          <img src="/images/games/revision-train.jpg" alt={t('train.coverAlt')} className="aspect-[16/9] w-full object-cover sm:w-2/5" />
+          <div className="space-y-3 p-5 pt-0 sm:p-6 sm:ps-0">
+            <h3 className="text-xl font-semibold">{t('train.lessonTitle')}</h3>
+            <p className="leading-relaxed text-ink-soft">{t('train.lessonText')}</p>
+            <button type="button" onClick={nav.openTrain} className="btn-primary">
+              <Play className="h-5 w-5" aria-hidden /> {t('train.play')}
+            </button>
+          </div>
+        </section>
+      )}
 
       <section>
         <h3 className="mb-3 text-lg font-semibold">{t('lesson.replayActivity')}</h3>
